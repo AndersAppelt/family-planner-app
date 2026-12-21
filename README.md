@@ -3,7 +3,7 @@
 FamilyPlanner helps a family keep track of everyday life: school messages, calendars and activities, gathered on the
 family's own computer and available to the AI app they use.
 
-This repository holds the app's releases for macOS. The source code is kept elsewhere.
+This repository holds the app's releases for macOS and the source code of the latest one.
 
 ## What you need
 
@@ -45,3 +45,14 @@ app downloads the new version, replaces itself and starts again. Reload the page
 
 Click **Stop** and move `/Applications/Family.app` to the Trash. Delete the `.family-planner` folder in your home
 folder too only if you want the sign-ins and the family's data gone.
+
+## Source code
+
+`src/` and `tests/` hold the source of the latest release. Each release adds one commit with its source, named after
+the version. Build and run the tests with the [.NET 11 SDK](https://dotnet.microsoft.com/download):
+
+```bash
+dotnet test FamilyPlanner.slnx
+```
+
+The code is under the MIT license: see `LICENSE`.
