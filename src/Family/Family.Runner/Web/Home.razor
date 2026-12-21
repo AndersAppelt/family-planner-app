@@ -1,0 +1,16 @@
+@page "/"
+@attribute [Authorize(Policy = FamilyPermissions.UseScreens)]
+@inject IAuthorizationService Authorization
+@* Not prerendered: the screens start reading states and syncing as they start, which should happen once, in the live
+   connection. *@
+<HostScreens CanManageHost="@_canManageHost" @rendermode="new InteractiveServerRenderMode(prerender: false)" />
+
+@code {
+    [CascadingParameter]
+    public HttpContext HttpContext { get; set; } = null!;
+
+    private bool _canManageHost;
+
+    protected override async Task OnInitializedAsync() =>
+        _canManageHost = (await Authorization.AuthorizeAsync(HttpContext.User, FamilyPermissions.ManageHost)).Succeeded;
+}

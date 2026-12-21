@@ -1,0 +1,130 @@
+@* The design: docs/designs/family-app/SettingsAssistant.dc.html. Its page's heading is the host's. *@
+<section aria-label="Model settings">
+    <div class="card">
+        <label class="field">
+            <span>Endpoint</span>
+            <span class="hint">A chat-completions address on your home network.</span>
+            <input type="url" value="@_endpoint" spellcheck="false" disabled="@_checking" @onchange="EndpointChangedAsync" />
+        </label>
+        <label class="field">
+            <span>Model</span>
+            <select value="@(_model ?? "")" disabled="@(_checking || _models is null)" @onchange="ModelChanged">
+                @if (_model is null || _models?.Contains(_model) != true)
+                {
+                    <option value="">Pick a model</option>
+                }
+                @foreach (string model in _models ?? [])
+                {
+                    <option value="@model">@model</option>
+                }
+            </select>
+        </label>
+        <div class="footer">
+            <div class="status @(_ready ? "ready" : "problem")" role="status">@_status</div>
+            <button type="button" class="secondary" disabled="@_checking" @onclick="CheckAsync">Check again</button>
+        </div>
+    </div>
+</section>
+
+@code {
+    // Short, so a machine that is off doesn't keep the screen waiting.
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(3) };
+
+    /// <summary>The config.json the settings are read from and saved to.</summary>
+    [Parameter, EditorRequired]
+    public string ConfigPath { get; set; } = "";
+
+    private string _endpoint = AssistantSettings.DefaultEndpoint.ToString();
+
+    private string? _model;
+
+    private List<string>? _models;
+
+    private string _status = "Checking the model server…";
+
+    private bool _ready;
+
+    private bool _checking;
+
+    protected override async Task OnInitializedAsync()
+    {
+        switch (HostConfig.Assistant(ConfigPath))
+        {
+            case AssistantSettings settings:
+                (_endpoint, _model) = (settings.Endpoint.ToString(), settings.Model);
+                await CheckAsync();
+                break;
+            case Error error:
+                ShowProblem(error.Message);
+                break;
+        }
+    }
+
+    /// <summary>Asks the server for its models and says whether the chosen one is there.</summary>
+    private async Task CheckAsync()
+    {
+        (_checking, _status) = (true, "Checking the model server…");
+        Result<List<string>> models = AssistantSettings.Create(_endpoint, _model) switch
+        {
+            Error error => error,
+            AssistantSettings settings => await AssistantModels.ListAsync(Http, settings.Endpoint, CancellationToken.None),
+        };
+        _checking = false;
+        switch (models)
+        {
+            case List<string> offered:
+                _models = offered;
+                ShowModelState();
+                break;
+            case Error error:
+                _models = null;
+                ShowProblem(error.Message);
+                break;
+        }
+    }
+
+    private async Task EndpointChangedAsync(ChangeEventArgs change)
+    {
+        _endpoint = change.Value?.ToString() ?? "";
+        if (Save() is Error error)
+        {
+            _models = null;
+            ShowProblem(error.Message);
+            return;
+        }
+
+        await CheckAsync();
+    }
+
+    private void ModelChanged(ChangeEventArgs change)
+    {
+        string picked = change.Value?.ToString() ?? "";
+        _model = picked.Length == 0 ? null : picked;
+        if (Save() is Error error)
+        {
+            ShowProblem(error.Message);
+            return;
+        }
+
+        ShowModelState();
+    }
+
+    // Saves the endpoint and model in config.json. Returns the error, or null when saved.
+    private Error? Save() =>
+        HostConfig.SetAssistant(ConfigPath, _endpoint, _model) switch
+        {
+            Error error => error,
+            AssistantSettings => null,
+        };
+
+    private void ShowModelState() =>
+        (_ready, _status) = (_model, _models) switch
+        {
+            (string model, List<string> models) when models.Contains(model) => (true, $"Ready: {model}."),
+            (string model, List<string>) => (false, $"{model} is not offered at this address. Pick another model."),
+            (null, List<string> models) => (false, $"The server answers with {models.Count} models. Pick one."),
+            (_, null) => (false, _status),
+        };
+
+    private void ShowProblem(string message) => (_ready, _status) = (false, message);
+}

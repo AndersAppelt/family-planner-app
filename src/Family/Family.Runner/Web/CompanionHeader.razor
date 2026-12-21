@@ -1,0 +1,73 @@
+@using Family.Core
+@using Family.Host
+@implements IDisposable
+@inject AppSync Sync
+@* The companion's header (docs/designs/family-app/Chat.dc.html): the last sync, and the connectors someone has to
+   sign in to on the family computer, since a sign-in can't be done from a tablet or phone. *@
+
+<header class="top">
+    <div class="brand">
+        <div class="logo" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+        </div>
+        <div class="name">FamilyPlanner</div>
+    </div>
+    <div class="status">
+        @if (SignInNote(_states) is string note)
+        {
+            <span class="pill" role="status"><span class="dot" aria-hidden="true"></span>@note</span>
+        }
+        <span class="sync">@SyncLabel()</span>
+    </div>
+</header>
+
+@code {
+    private ConnectorStatus[] _states = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        Sync.SyncStarted += OnSyncStarted;
+        Sync.Synced += OnSynced;
+        Show(await Sync.ReadAsync(CancellationToken.None));
+    }
+
+    public void Dispose()
+    {
+        Sync.SyncStarted -= OnSyncStarted;
+        Sync.Synced -= OnSynced;
+    }
+
+    // Raised on the sync's thread, so each renders when the page is free.
+    private void OnSyncStarted() => _ = InvokeAsync(StateHasChanged);
+
+    private void OnSynced(Result<ConnectorStatus[]> result) =>
+        _ = InvokeAsync(() =>
+        {
+            Show(result);
+            StateHasChanged();
+        });
+
+    // A failed read keeps what was shown: the header has no room for the error, and the family computer shows it.
+    private void Show(Result<ConnectorStatus[]> result) =>
+        _states = result switch
+        {
+            ConnectorStatus[] states => states,
+            Error => _states,
+        };
+
+    private string SyncLabel() => (Sync.IsSyncing, Sync.NextSync) switch
+    {
+        (true, _) => "Syncing…",
+        (false, DateTimeOffset next) => $"Synced {next.Subtract(AppSync.Interval).ToLocalTime():HH:mm}",
+        (false, null) => "Not synced yet",
+    };
+
+    /// <summary>"Aula needs a sign-in on the family computer", naming every connector that does; null when none.</summary>
+    internal static string? SignInNote(IEnumerable<ConnectorStatus> states) =>
+        states.Where(status => status.State == ConnectorState.NeedsSignIn).Select(status => status.Name).ToList() switch
+        {
+            [] => null,
+            [string name] => $"{name} needs a sign-in on the family computer",
+            [.. List<string> names, string last] => $"{string.Join(", ", names)} and {last} need a sign-in on the family computer",
+        };
+}

@@ -1,0 +1,193 @@
+{
+  "status": { "code": 0, "message": "OK" },
+  "data": {
+    "id": 5001,
+    "userId": "testforaelder01",
+    "portalRole": "guardian",
+    "supportRole": false,
+    "municipalAdmin": false,
+    "isGroupHomeAdmin": false,
+    "institutionProfile": {
+      "encryptionKey": "test-encryption-key",
+      "communicationBlock": false,
+      "address": { "id": 3001, "street": "Testvej 1", "postalCode": 9999, "postalDistrict": "Testby" },
+      "email": "test@example.invalid",
+      "birthday": "1980-01-01T00:00:00",
+      "phone": "00000000",
+      "delegatedCalendarProfiles": [],
+      "relations": [
+        {
+          "id": 1002,
+          "profileId": 2002,
+          "uniPersonId": 6002,
+          "firstName": "Test",
+          "lastName": "Barn",
+          "fullName": "Test Barn",
+          "shortName": "TB",
+          "role": "child",
+          "mailBoxId": 7002,
+          "institution": {
+            "institutionCode": "100001",
+            "institutionName": "Testskolen",
+            "municipalityCode": "999",
+            "municipalityName": "Testkommune",
+            "type": "School",
+            "administrativeAuthority": { "id": 8001, "name": "Test Forvaltning", "institutionCodes": [] }
+          },
+          "gender": "F",
+          "profilePicture": {
+            "id": 4001,
+            "key": "test/picture.jpg",
+            "bucket": "test-bucket",
+            "isImageScalingPending": false,
+            "url": "https://example.invalid/picture.jpg",
+            "scanningStatus": "Ok"
+          },
+          "mainGroupName": "0.T",
+          "metadata": ""
+        }
+      ],
+      "id": 1001,
+      "profileId": 2001,
+      "uniPersonId": 6001,
+      "firstName": "Test",
+      "lastName": "Forælder",
+      "fullName": "Test Forælder",
+      "shortName": "TF",
+      "role": "guardian",
+      "mailBoxId": 7001,
+      "institution": {
+        "institutionCode": "100001",
+        "institutionName": "Testskolen",
+        "municipalityCode": "999",
+        "municipalityName": "Testkommune",
+        "type": "School",
+        "administrativeAuthority": { "id": 8001, "name": "Test Forvaltning", "institutionCodes": [] }
+      },
+      "gender": "M",
+      "profilePicture": null,
+      "mainGroupName": null,
+      "metadata": ""
+    },
+    "institutions": [
+      {
+        "institutionProfileId": 1001,
+        "name": "Testskolen",
+        "shortName": "TS",
+        "institutionCode": "100001",
+        "institutionType": "School",
+        "municipalityCode": "999",
+        "children": [
+          {
+            "id": 1002,
+            "profileId": 2002,
+            "userId": "testbarn01",
+            "name": "Test Barn",
+            "profilePicture": {
+              "id": 4001,
+              "key": "test/picture.jpg",
+              "bucket": "test-bucket",
+              "isImageScalingPending": false,
+              "url": "https://example.invalid/picture.jpg",
+              "scanningStatus": "Ok"
+            },
+            "shortName": "TB",
+            "institutionCode": "100001",
+            "hasCustodyOrExtendedAccess": true
+          }
+        ],
+        "groups": [
+          {
+            "id": 9001,
+            "uniGroupId": null,
+            "name": "Testgruppe",
+            "description": "",
+            "groupType": "Other",
+            "membershipType": "member",
+            "role": "guardian",
+            "dashboardEnabled": false,
+            "endTime": null,
+            "membershipId": null
+          }
+        ],
+        "institutionRole": "guardian",
+        "permissions": [
+          { "permissionId": 1, "stepUp": false, "groupScopes": [9001], "institutionScope": true }
+        ],
+        "mailboxId": 7001,
+        "administrativeAuthority": { "id": 8001, "name": "Test Forvaltning", "institutionCodes": ["100001"] },
+        "communicationBlock": false
+      }
+    ],
+    "municipalGroups": [],
+    "mobilePhonenumber": "00000000",
+    "homePhonenumber": "",
+    "workPhonenumber": "",
+    "pageConfiguration": {
+      "moduleConfigurations": [
+        {
+          "placement": "full",
+          "module": {
+            "canBePlacedOnGroup": true,
+            "id": 1,
+            "name": "Test module",
+            "icon": "test-icon",
+            "description": "",
+            "url": "test",
+            "type": "test"
+          },
+          "institutionalRestrictedGroups": [],
+          "id": 1,
+          "order": 1,
+          "institutionRole": "guardian",
+          "scope": "test",
+          "centralDisplayMode": "test",
+          "municipalityDisplayMode": "test",
+          "institutionDisplayMode": "test",
+          "aggregatedDisplayMode": "test",
+          "restrictedGroups": []
+        }
+      ],
+      "widgetConfigurations": [
+        {
+          "placement": "right",
+          "widget": {
+            "widgetId": "0001",
+            "isSecure": false,
+            "canAccessOnMobile": true,
+            "canBePlacedInsideModule": false,
+            "canBePlacedOnGroup": false,
+            "canBePlacedOnFullPage": false,
+            "supportsTestMode": false,
+            "widgetSupplier": "Test",
+            "isPilot": false,
+            "widgetVersion": "1",
+            "iconEmployee": "",
+            "iconHover": "",
+            "id": 1,
+            "name": "Test widget",
+            "icon": "",
+            "description": "",
+            "url": "https://example.invalid/widget",
+            "type": "test"
+          },
+          "id": 1,
+          "order": 1,
+          "institutionRole": "guardian",
+          "scope": "test",
+          "centralDisplayMode": "test",
+          "municipalityDisplayMode": "test",
+          "institutionDisplayMode": "test",
+          "aggregatedDisplayMode": "test",
+          "restrictedGroups": []
+        }
+      ],
+      "editorPluginDetails": [
+        { "pluginName": "test", "municipalityCode": "999", "institutionType": "School" }
+      ]
+    },
+    "isSteppedUp": false,
+    "loginPortalRole": "guardian",
+    "groupHomes": []
+  }
+}

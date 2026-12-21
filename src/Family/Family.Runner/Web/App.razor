@@ -1,0 +1,33 @@
+@* The web UI's page: the family app's screens from Family.Components, run on the server (Blazor Server). *@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FamilyPlanner</title>
+    <base href="/" />
+    <link rel="stylesheet" href="@Assets["_content/Family.Components/app.css"]" />
+    <link rel="stylesheet" href="@Assets["family.styles.css"]" />
+    <link rel="icon" href="data:," />
+    <ImportMap />
+</head>
+
+<body>
+    <div id="app">
+        <Router AppAssembly="typeof(App).Assembly">
+            <Found Context="route">
+                <RouteView RouteData="route" />
+            </Found>
+        </Router>
+    </div>
+
+    <div id="blazor-error-ui">
+        Something went wrong.
+        <a href="." class="reload">Reload</a>
+    </div>
+
+    <script src="_framework/blazor.web.js"></script>
+    <script src="@Assets["_content/Family.Components/send-on-enter.js"]"></script>
+</body>
+
+</html>

@@ -1,0 +1,361 @@
+@using Microsoft.Extensions.AI
+@implements IAsyncDisposable
+
+@* The design: docs/designs/family-app/Chat.dc.html, ChatChild.dc.html on a device that may only read, and
+   ChatEmpty.dc.html when the model can't be reached. The model is chosen on the family computer, not here. *@
+<div class="heading">
+    <div class="intro">
+        <h1>Assistant</h1>
+        <p>@(Access.Change ? "Ask about Aula, KampKlar and your calendars." : "Ask about school, football and the week.")</p>
+    </div>
+    <div class="controls">
+        <button type="button" class="secondary" disabled="@(Unavailable || _busy)" @onclick="NewChatAsync">New chat</button>
+    </div>
+</div>
+
+@if (_unavailable is string problem)
+{
+    <div class="warning" role="alert">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8A4510" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg>
+        <div class="warning-text" title="@problem">The assistant can’t answer right now: the family computer can’t reach its model. Check Model in FamilyPlanner on the family computer.</div>
+        <button type="button" class="primary" disabled="@_checking" @onclick="CheckServerAsync">Try again</button>
+    </div>
+}
+
+@if (_entries.Count == 0)
+{
+    <div class="empty">
+        <p>Ask about the week, a message from school or the next match. Answers come from the data synced on the family computer.</p>
+        <div class="examples">
+            @foreach (string example in Examples)
+            {
+                <button type="button" class="example" disabled="@(!CanAsk)" @onclick="() => AskExampleAsync(example)">@example</button>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <section class="conversation" aria-label="Conversation" aria-live="polite">
+        @foreach (Entry entry in _entries)
+        {
+            @switch (entry.Kind)
+            {
+                case EntryKind.User:
+                    <div class="question">@entry.Text</div>
+                    break;
+                case EntryKind.Assistant:
+                    <div class="answer">@entry.Text</div>
+                    break;
+                case EntryKind.Error:
+                    <div class="warning" role="alert">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8A4510" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg>
+                        <div class="warning-text">@entry.Text</div>
+                    </div>
+                    break;
+                default:
+                    <div class="step">
+                        @switch (entry.Kind)
+                        {
+                            case EntryKind.Listed:
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+                                break;
+                            case EntryKind.Yes:
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>
+                                break;
+                            case EntryKind.No:
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+                                break;
+                            default:
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z"></path><path d="M8 9h8M8 13h6"></path></svg>
+                                break;
+                        }
+                        @entry.Text
+                    </div>
+                    break;
+            }
+        }
+        @if (_busy && _pending is null && _entries[^1].Kind != EntryKind.Assistant)
+        {
+            <div class="step" role="status">Thinking…</div>
+        }
+
+        @if (_pending is Pending pending)
+        {
+            <div class="approval" role="alertdialog" aria-labelledby="approval-title">
+                <div class="approval-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A4510" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg>
+                    <div id="approval-title">Allow @Readable(pending.Approval.ToolName)?</div>
+                </div>
+                @if (pending.Approval.Arguments.Count > 0)
+                {
+                    <div class="approval-details">
+                        @foreach ((string name, object? value) in pending.Approval.Arguments)
+                        {
+                            <div class="approval-name">@Readable(name)</div>
+                            <div>@value</div>
+                        }
+                    </div>
+                }
+                <div class="approval-note">Nothing is done until you say yes.</div>
+                <div class="approval-actions">
+                    <button type="button" class="primary" @onclick="() => pending.Answer.TrySetResult(true)">Yes, do it</button>
+                    <button type="button" class="secondary" @onclick="() => pending.Answer.TrySetResult(false)">No</button>
+                </div>
+            </div>
+        }
+    </section>
+}
+
+<div class="ask-area">
+    <form class="ask @(CanAsk ? null : "off")" @onsubmit="SendAsync">
+        <label for="chat-question" class="sr-only">Ask the assistant</label>
+        <textarea id="chat-question" rows="2" data-send-on-enter placeholder="@Placeholder" disabled="@(!CanAsk)"
+                  @bind="_question" @bind:event="oninput"></textarea>
+        <button type="submit" class="send" disabled="@(!CanAsk || string.IsNullOrWhiteSpace(_question))">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+            Send
+        </button>
+    </form>
+    @if (!Access.Change)
+    {
+        <p class="note">On this device the assistant can look things up, but not sign up or change calendars.</p>
+    }
+</div>
+
+@code {
+    private static readonly string[] Examples = ["What’s on this week?", "What did the school write about the trip?", "When is the next match?"];
+
+    // Short, so a machine that is off doesn't keep the screen waiting.
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(3) };
+
+    [Parameter, EditorRequired]
+    public string DataFolder { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public string ConfigPath { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public string McpEndpoint { get; set; } = "";
+
+    /// <summary>Which tools the device may use; none until it is set.</summary>
+    [Parameter, EditorRequired]
+    public ToolAccess Access { get; set; } = new(Read: false, Change: false);
+
+    // Listed and Read are tool calls (a search or a document icon), Yes and No the user's answers to an approval.
+    private enum EntryKind { User, Assistant, Listed, Read, Yes, No, Error }
+
+    private sealed class Entry(EntryKind kind, string text)
+    {
+        public EntryKind Kind { get; } = kind;
+
+        public string Text { get; set; } = text;
+    }
+
+    private sealed record Pending(ToolApproval Approval, TaskCompletionSource<bool> Answer);
+
+    private readonly List<Entry> _entries = [];
+
+    private readonly CancellationTokenSource _closing = new();
+
+    // Why the model server can't be used, or null when it can.
+    private string? _unavailable;
+
+    private bool _checking;
+
+    // Started with the first question of a chat, so the server sees the connectors as they are switched now.
+    private AssistantTools? _tools;
+
+    private AssistantChat? _chat;
+
+    private string _question = "";
+
+    private bool _busy;
+
+    private Pending? _pending;
+
+    private bool Unavailable => _unavailable is not null;
+
+    private bool CanAsk => !Unavailable && !_busy;
+
+    private string Placeholder => Unavailable ? "The assistant is unavailable" : "Ask about Aula, KampKlar and your calendars";
+
+    protected override Task OnInitializedAsync() => CheckServerAsync();
+
+    /// <summary>Reads the settings and asks the model server for its models.</summary>
+    private async Task CheckServerAsync()
+    {
+        _checking = true;
+        _unavailable = await ServerStateAsync();
+        _checking = false;
+    }
+
+    private async Task<string?> ServerStateAsync() =>
+        HostConfig.Assistant(ConfigPath) switch
+        {
+            Error error => error.Message,
+            AssistantSettings settings => await ProblemAsync(settings),
+        };
+
+    // The chat can ask only when the model picked on the family computer is one the endpoint lists.
+    private async Task<string?> ProblemAsync(AssistantSettings settings) =>
+        await AssistantModels.ListAsync(Http, settings.Endpoint, _closing.Token) switch
+        {
+            Error error => error.Message,
+            List<string> models => settings.Model switch
+            {
+                null => "No model is picked.",
+                string model when models.Contains(model) => null,
+                string model => $"{settings.Endpoint} doesn't list the model {model}.",
+            },
+        };
+
+    private async Task AskExampleAsync(string example)
+    {
+        _question = example;
+        await SendAsync();
+    }
+
+    private async Task SendAsync()
+    {
+        string question = _question.Trim();
+        if (!CanAsk || question.Length == 0)
+        {
+            return;
+        }
+
+        (_busy, _question) = (true, "");
+        _entries.Add(new Entry(EntryKind.User, question));
+        Result<string> answer = await StartedAsync() switch
+        {
+            Error error => error,
+            AssistantChat chat => await chat.AskAsync(question, Show, _closing.Token),
+        };
+        switch (answer)
+        {
+            case string:
+                break; // the answer streamed in already
+            case Error failed:
+                _ = _entries.RemoveAll(entry => entry.Kind == EntryKind.Assistant && entry.Text.Length == 0); // nothing came
+                _entries.Add(new Entry(EntryKind.Error, failed.Message));
+                break;
+        }
+
+        _busy = false;
+    }
+
+    private async Task<Result<AssistantChat>> StartedAsync()
+    {
+        if (_chat is not null)
+        {
+            return _chat;
+        }
+
+        return HostConfig.Assistant(ConfigPath) switch
+        {
+            Error error => error,
+            AssistantSettings settings => await ConnectedAsync() switch
+            {
+                Error error => error,
+                AssistantTools tools => await CreatedAsync(settings, tools),
+            },
+        };
+    }
+
+    private async Task<Result<AssistantTools>> ConnectedAsync() => HostConfig.McpToken(ConfigPath) switch
+    {
+        Error error => error,
+        string token => await AssistantTools.ConnectAsync(new Uri(McpEndpoint), token, Access, _closing.Token),
+    };
+
+    private async Task<Result<AssistantChat>> CreatedAsync(AssistantSettings settings, AssistantTools tools)
+    {
+        switch (AssistantChat.Create(settings, tools, ApproveAsync, DataFolder, TimeProvider.System))
+        {
+            case AssistantChat chat:
+                (_tools, _chat) = (tools, chat);
+                return chat;
+            case Error error:
+                await tools.DisposeAsync(); // no chat, so no server
+                return error;
+        }
+
+        throw new InvalidOperationException("A Result holds a value or an error.");
+    }
+
+    // Each part of the answer as it streams in: tool calls become short lines, text grows the answer below them.
+    private void Show(ChatResponseUpdate update)
+    {
+        foreach (FunctionCallContent call in update.Contents.OfType<FunctionCallContent>())
+        {
+            _entries.Add(new Entry(call.Name.Contains("_list_", StringComparison.Ordinal) ? EntryKind.Listed : EntryKind.Read,
+                ToolLine(call.Name, call.Arguments)));
+        }
+
+        if (update.Text.Length > 0)
+        {
+            if (_entries[^1].Kind != EntryKind.Assistant)
+            {
+                _entries.Add(new Entry(EntryKind.Assistant, ""));
+            }
+
+            _entries[^1].Text += update.Text;
+        }
+
+        StateHasChanged();
+    }
+
+    /// <summary>Shows the approval card and waits for Yes or No; closing the window counts as No.</summary>
+    private async Task<bool> ApproveAsync(ToolApproval approval, CancellationToken cancellationToken)
+    {
+        Pending pending = new(approval, new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously));
+        await using CancellationTokenRegistration closing = cancellationToken.Register(() => pending.Answer.TrySetResult(false));
+        await InvokeAsync(() =>
+        {
+            _pending = pending;
+            StateHasChanged();
+        });
+        bool yes = await pending.Answer.Task;
+        await InvokeAsync(() =>
+        {
+            _pending = null;
+            _entries.Add(yes ? new Entry(EntryKind.Yes, "You said yes.") : new Entry(EntryKind.No, "You said no. Nothing was sent."));
+            StateHasChanged();
+        });
+        return yes;
+    }
+
+    private async Task NewChatAsync()
+    {
+        await StopAsync();
+        _entries.Clear();
+    }
+
+    private async Task StopAsync()
+    {
+        _chat = null;
+        if (_tools is not null)
+        {
+            await _tools.DisposeAsync(); // stops the family MCP server
+            _tools = null;
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _closing.CancelAsync();
+        await StopAsync();
+        _closing.Dispose();
+    }
+
+    // "aula_read_weekly_letters" with week 2026-W50 becomes "aula read weekly letters (week 2026-W50)".
+    private static string ToolLine(string name, IEnumerable<KeyValuePair<string, object?>>? arguments)
+    {
+        string details = arguments?.Any() == true ? $" ({string.Join(", ", arguments.Select(argument => $"{Readable(argument.Key)} {argument.Value}"))})" : "";
+        return Readable(name) + details;
+    }
+
+    // "kampklar_sign_off" becomes "kampklar sign off", "activityId" becomes "activity id".
+    private static string Readable(string name) =>
+        string.Concat(name.Replace('_', ' ').Select(letter => char.IsUpper(letter) ? $" {char.ToLowerInvariant(letter)}" : letter.ToString()));
+}

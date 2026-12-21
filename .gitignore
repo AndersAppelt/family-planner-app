@@ -1,0 +1,68 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+[Ll]og/
+[Ll]ogs/
+artifacts/
+publish/
+
+# .NET tooling
+*.user
+*.userprefs
+*.suo
+*.rsuser
+*.cache
+*.binlog
+.vs/
+project.lock.json
+*.nupkg
+*.snupkg
+.nuget/
+TestResults/
+*.trx
+coverage*.json
+coverage*.xml
+*.coverage
+*.coveragexml
+
+# JetBrains Rider
+.idea/
+*.sln.iml
+*.DotSettings.user
+_ReSharper*/
+*.[Rr]e[Ss]harper
+
+# VS Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/extensions.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets and local config
+.env
+.env.*
+appsettings.*.local.json
+
+# Aula: logged-in session and raw API dumps with family personal data - never commit
+.aula-session.json
+aula-*.json
+tests/Aula/Aula.Client.ApiTests/failures/
+
+# Claude Code: local marker for the format hook
+.claude/.format-stamp
+.claude/settings.local.json
+
+# Outlook: saved sign-in (MSAL token cache) - never commit
+.outlook-token-cache.json
+
+# Family database: synced Aula data with family personal data - never commit
+*.db
+*.db-shm
+*.db-wal

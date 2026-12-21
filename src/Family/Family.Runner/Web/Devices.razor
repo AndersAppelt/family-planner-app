@@ -1,0 +1,155 @@
+@using Family.Core
+@using Family.Host
+@using QRCoder
+@inject DevicePairing Pairing
+@inject FamilyMembers Family
+@inject HostNetwork Network
+
+<section aria-labelledby="devices-heading">
+    <h2 id="devices-heading">Devices</h2>
+    <div class="card">
+        @if (_code is PairingCode pairingCode)
+        {
+            @* shortcut: the first address only; offer a choice if a Mac on two networks shows one the device can't reach. *@
+            @if (Network.On && HostNetwork.Addresses().FirstOrDefault() is string address)
+            {
+                string link = HostNetwork.PairingLink(address, pairingCode.Code);
+                <div class="qr" role="img" aria-label="QR code of the pairing link">@((MarkupString)QrCode(link))</div>
+                <p class="note">Scan it with the tablet's or phone's camera, or open <span class="link">@link</span>.</p>
+            }
+            else
+            {
+                <p class="note">Turn on the home network above, so other devices can reach this computer. A QR code to scan then shows here.</p>
+            }
+            <div class="code" aria-label="Pairing code">@pairingCode.Code[..3] @pairingCode.Code[3..]</div>
+            <p class="note">On the tablet or phone, open FamilyPlanner and enter this code. It works once, until @pairingCode.ExpiresAt.ToLocalTime().ToString("HH:mm"), and pairs @Whose(pairingCode).</p>
+        }
+        <div class="footer">
+            <div class="status" role="status">@(_error ?? (_devices.Length == 0 ? "No devices are paired." : $"{_devices.Length} paired."))</div>
+            <label for="new-owner" class="note">Pair a device for</label>
+            <select id="new-owner" @bind="_newOwner">
+                <OwnerOptions Members="_members" />
+            </select>
+            <button type="button" class="secondary" @onclick="NewCode">@(_code is null ? "Show a pairing code" : "New code")</button>
+        </div>
+        @if (_devices.Length > 0)
+        {
+            <ul>
+                @foreach (PairedDevice device in _devices)
+                {
+                    <li>
+                        <div>
+                            <div class="name">@device.Name</div>
+                            <div class="note">Paired @device.PairedAt.ToLocalTime().ToString("d MMM yyyy HH:mm")</div>
+                        </div>
+                        <select value="@OwnerOf(device)" aria-label="@($"Whom {device.Name} belongs to")" @onchange="change => ChangeOwner(device, change)">
+                            <OwnerOptions Members="_members" />
+                        </select>
+                        <span class="note">@Access(device)</span>
+                        <button type="button" class="secondary" aria-label="@($"Remove {device.Name}")" @onclick="() => Remove(device)">Remove</button>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+    <p class="note">A paired device opens the companion, the family's app for tablets and phones: a parent's gets the assistant, a child's gets the assistant with only the tools that read. The connections stay on this computer. Remove a device you no longer use.</p>
+</section>
+
+@code {
+    private PairingCode? _code;
+
+    private PairedDevice[] _devices = [];
+
+    private string? _error;
+
+    private FamilyMember[] _members = [];
+
+    private string _newOwner = OwnerOptions.SharedParent;
+
+    /// <summary>Whether the page is shown; each time it is, it reads the members and devices again.</summary>
+    [Parameter]
+    public bool Shown { get; set; }
+
+    protected override void OnInitialized() => _code = Pairing.CurrentCode();
+
+    // The page stays in place while hidden, so a pairing code lives on; members can change on their page meanwhile.
+    protected override void OnParametersSet()
+    {
+        if (!Shown)
+        {
+            return;
+        }
+
+        Show(Pairing.Devices());
+        switch (Family.Members())
+        {
+            case FamilyMember[] members:
+                _members = members;
+                break;
+            case Error error:
+                _error = error.Message; // only shared devices can be paired until the members file can be read
+                break;
+        }
+    }
+
+    private void NewCode()
+    {
+        (DeviceRole role, string? memberId) = Owner(_newOwner);
+        _code = Pairing.NewCode(role, memberId);
+    }
+
+    private void ChangeOwner(PairedDevice device, ChangeEventArgs change)
+    {
+        (DeviceRole role, string? memberId) = Owner((string)change.Value!);
+        Show(Pairing.SetOwner(device.Id, role, memberId));
+    }
+
+    // An option's value is a member's id or one of the two shared choices (OwnerOptions).
+    private (DeviceRole Role, string? MemberId) Owner(string value) => value switch
+    {
+        OwnerOptions.SharedParent => (DeviceRole.Parent, null),
+        OwnerOptions.SharedChild => (DeviceRole.Child, null),
+        _ => (RoleOf(value) ?? DeviceRole.Child, value), // shortcut: the role only matters if the device is shared later
+    };
+
+    private static string OwnerOf(PairedDevice device) => device switch
+    {
+        { MemberId: string memberId } => memberId,
+        { Role: DeviceRole.Parent } => OwnerOptions.SharedParent,
+        _ => OwnerOptions.SharedChild,
+    };
+
+    private DeviceRole? RoleOf(string memberId) => _members.FirstOrDefault(member => member.Id == memberId)?.Role;
+
+    private string Access(PairedDevice device) => (device.MemberId is string memberId ? RoleOf(memberId) : device.Role) switch
+    {
+        DeviceRole.Parent => "Parent's access",
+        DeviceRole.Child => "Child's access",
+        null => "No access: its member is gone",
+        _ => throw new ArgumentOutOfRangeException(nameof(device), device.Role, "Unknown device role."),
+    };
+
+    // Made here from our own link, so it is safe to put in the page as markup.
+    private static string QrCode(string link)
+    {
+        using QRCodeGenerator generator = new();
+        using QRCodeData data = generator.CreateQrCode(link, QRCodeGenerator.ECCLevel.M);
+        return new SvgQRCode(data).GetGraphic(8, "#1C1C1A", "#FFFFFF", true, SvgQRCode.SizingMode.ViewBoxAttribute);
+    }
+
+    private string Whose(PairingCode code) => code switch
+    {
+        { MemberId: string memberId } => $"a device for {_members.FirstOrDefault(member => member.Id == memberId)?.Name ?? "a member who is gone"}",
+        { Role: DeviceRole.Parent } => "a shared device with a parent's access",
+        _ => "a shared device with a child's access",
+    };
+
+    private void Remove(PairedDevice device) => Show(Pairing.Remove(device.Id));
+
+    private void Show(Result<PairedDevice[]> result) =>
+        (_devices, _error) = result switch
+        {
+            PairedDevice[] devices => (devices, null),
+            Error error => (_devices, error.Message),
+        };
+}

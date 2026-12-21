@@ -1,0 +1,13 @@
+<Project>
+
+  <PropertyGroup>
+    <!-- Run the .editorconfig style rules during dotnet build, and fail the build on any warning -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- IDE0005 (unused usings) only runs on build when documentation files are generated -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- CS1591: don't require XML doc comments on every public member -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+</Project>

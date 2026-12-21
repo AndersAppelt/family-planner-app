@@ -1,0 +1,7 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users('example')/calendars(id,name,isDefaultCalendar,canEdit)",
+  "value": [
+    { "id": "calendar-1", "name": "Calendar", "isDefaultCalendar": true, "canEdit": true },
+    { "id": "calendar-2", "name": "Danish holidays", "isDefaultCalendar": false, "canEdit": false }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "personer": [
+    {
+      "id": 71001,
+      "institutioner": [
+        {
+          "forloeb": [],
+          "kode": 100001,
+          "navn": "Testskolen",
+          "ugebreve": [
+            {
+              "indhold": "<p>Test: I denne uge læser vi om vikingerne. Husk idrætstøj om torsdagen.</p>",
+              "sortOrder": 1,
+              "tilknytningId": 81001,
+              "tilknytningNavn": "3.A",
+              "uge": 49
+            }
+          ]
+        }
+      ],
+      "navn": "Test Barn",
+      "uniLogin": "testbarn01"
+    },
+    {
+      "id": 71002,
+      "institutioner": [
+        {
+          "forloeb": [],
+          "kode": 100001,
+          "navn": "Testskolen",
+          "ugebreve": []
+        }
+      ],
+      "navn": "Test Barn To",
+      "uniLogin": "testbarn02"
+    }
+  ]
+}

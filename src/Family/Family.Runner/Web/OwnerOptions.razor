@@ -1,0 +1,19 @@
+@using Family.Host
+@* Whom a device can belong to, as the options of a select: each member, or shared with a parent's or a child's access
+   (docs/designs/family-app/Devices.dc.html). *@
+
+@foreach (FamilyMember member in Members)
+{
+    <option value="@member.Id">@member.Name</option>
+}
+<option value="@SharedParent">Shared, with a parent’s access</option>
+<option value="@SharedChild">Shared, with a child’s access</option>
+
+@code {
+    public const string SharedParent = "shared-parent";
+
+    public const string SharedChild = "shared-child";
+
+    [Parameter]
+    public FamilyMember[] Members { get; set; } = [];
+}

@@ -1,0 +1,219 @@
+@* The design: docs/designs/family-app/Main.dc.html. The admin system's header and nav are the host's. *@
+<div class="heading">
+    <div class="intro">
+        <h1>Connections</h1>
+        <p>Turn on the apps your family uses. Sign in when it suits you: the app never opens a sign-in window by itself.</p>
+    </div>
+    <div class="sync">
+        <div class="sync-label" role="status">@SyncLabel()</div>
+        <button type="button" class="secondary" disabled="@Sync.IsSyncing" @onclick="SyncNowAsync">
+            @(Sync.IsSyncing ? "Syncing" : "Sync now")
+        </button>
+    </div>
+</div>
+
+@if (_error is not null)
+{
+    <div class="banner" role="alert">@_error</div>
+}
+
+@if (_states is null && _error is null)
+{
+    <p class="note">Checking the connections…</p>
+}
+else if (_states is not null)
+{
+    <section aria-label="Connectors">
+        @foreach (ConnectorStatus status in _states)
+        {
+            bool signingIn = _signingIn == status.Name;
+            bool syncing = Sync.IsSyncing && status.State == ConnectorState.Ready && KeepsACopy(status.Name);
+            <div class="card">
+                <div class="initial" aria-hidden="true">@status.Name[0]</div>
+                <div class="text">
+                    <div class="title">
+                        <span class="connector">@status.Name</span>
+                        @if (signingIn)
+                        {
+                            <span class="pill signingin">Signing in</span>
+                        }
+                        else if (syncing)
+                        {
+                            <span class="pill syncing">Syncing</span>
+                        }
+                        else
+                        {
+                            <span class="pill @status.State.ToString().ToLowerInvariant()">@Label(status.State)</span>
+                        }
+                    </div>
+                    <div class="what">@What(status.Name)</div>
+                    <div class="detail">@Detail(status, signingIn, syncing)</div>
+                </div>
+                <div class="actions">
+                    @if (signingIn)
+                    {
+                        <button type="button" class="secondary" @onclick="() => _cancel?.Cancel()">Cancel</button>
+                    }
+                    else if (status.State == ConnectorState.NeedsSignIn)
+                    {
+                        <button type="button" class="primary" disabled="@_busy" @onclick="() => SignInAsync(status)">Sign in</button>
+                    }
+                    <button type="button" class="switch" aria-pressed="@(status.State == ConnectorState.Off ? "false" : "true")"
+                            aria-label="@($"{status.Name} on")" disabled="@_busy" @onclick="() => ToggleAsync(status)">
+                        <span class="track"><span class="knob"></span></span>
+                    </button>
+                </div>
+                @if (signingIn)
+                {
+                    <div class="signing-note" role="status">@SigningNote(status.Name)</div>
+                }
+            </div>
+        }
+    </section>
+}
+
+<p class="note">Everything stays on this computer, in ~/.family-planner. FamilyPlanner syncs every 30 minutes while it runs.</p>
+
+@implements IDisposable
+
+@code {
+    private string ConfigPath => Sync.ConfigPath;
+
+    private IConnector[] Connectors => Sync.Connectors;
+
+    /// <summary>One for the app's lifetime, shared with its sync schedule, so every page shows every sync.</summary>
+    [Inject]
+    public AppSync Sync { get; set; } = null!;
+
+    /// <summary>The runner's executable, which signs in.</summary>
+    [Parameter, EditorRequired]
+    public string RunnerPath { get; set; } = "";
+
+    private readonly CancellationTokenSource _closing = new();
+
+    private ConnectorStatus[]? _states;
+
+    private string? _error;
+
+    private bool _busy;
+
+    private string? _signingIn;
+
+    private CancellationTokenSource? _cancel;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Sync.SyncStarted += OnSyncStarted;
+        Sync.Synced += OnSynced;
+        await ReadStatesAsync();
+    }
+
+    public void Dispose()
+    {
+        Sync.SyncStarted -= OnSyncStarted;
+        Sync.Synced -= OnSynced;
+        _closing.Cancel();
+        _closing.Dispose();
+    }
+
+    private async Task SyncNowAsync() => ShowStates(await Sync.SyncAsync(_closing.Token));
+
+    // A sync started elsewhere, such as by the schedule, renders nothing by itself, and it runs on another thread.
+    private void OnSyncStarted() => _ = InvokeAsync(StateHasChanged); // renders when the page is free
+
+    private void OnSynced(Result<ConnectorStatus[]> result) =>
+        _ = InvokeAsync(() => // renders when the page is free
+        {
+            ShowStates(result);
+            StateHasChanged();
+        });
+
+    private async Task ReadStatesAsync() => ShowStates(await Sync.ReadAsync(CancellationToken.None));
+
+    private void ShowStates(Result<ConnectorStatus[]> result) =>
+        (_states, _error) = result switch
+        {
+            ConnectorStatus[] states => (states, null),
+            Error { Code: "family.sync_running" } => (_states, _error), // the running sync shows its result
+            Error error => (_states, error.Message),
+        };
+
+    /// <summary>Turns a connector on or off in config.json, then reads every state again.</summary>
+    private async Task ToggleAsync(ConnectorStatus status)
+    {
+        _busy = true;
+        await (HostConfig.SetEnabled(ConfigPath, Connectors, status.Name, status.State == ConnectorState.Off) switch
+        {
+            IConnector[] => ReadStatesAsync(),
+            Error error => ShowErrorAsync(error),
+        });
+        _busy = false;
+    }
+
+    /// <summary>
+    /// Runs the runner's login in its own process, which opens a browser and waits for the user, then reads the states.
+    /// Its own process, so Cancel can stop the browser: the connectors' browser logins don't take a cancellation.
+    /// </summary>
+    private async Task SignInAsync(ConnectorStatus status)
+    {
+        (_busy, _signingIn, _cancel) = (true, status.Name, new CancellationTokenSource());
+        Result<string> signedIn = await Sync.SignInAsync(status.Name, cancellationToken => RunnerLogin.RunAsync(RunnerPath, status.Name.ToLowerInvariant(), cancellationToken), _cancel.Token);
+        _cancel.Dispose();
+        (_busy, _signingIn, _cancel) = (false, null, null);
+        await ReadStatesAsync();
+        await (signedIn switch
+        {
+            string => SyncNowAsync(), // fetch its data now rather than in up to 30 minutes
+            Error { Code: "family.login_cancelled" } => Task.CompletedTask,
+            Error error => ShowErrorAsync(new Error(error.Code, $"Signing in to {status.Name} failed: {error.Message}")),
+        });
+    }
+
+    private Task ShowErrorAsync(Error error)
+    {
+        _error = error.Message;
+        return Task.CompletedTask;
+    }
+
+    private static string Label(ConnectorState state) => state switch
+    {
+        ConnectorState.Off => "Off",
+        ConnectorState.NeedsSignIn => "Needs sign-in",
+        ConnectorState.Ready => "Ready",
+        ConnectorState.Failed => "Failed",
+        _ => throw new ArgumentOutOfRangeException(nameof(state), state, "Unknown connector state."),
+    };
+
+    private bool KeepsACopy(string name) => Connectors.Any(connector => connector.Name == name && connector is ISyncingConnector);
+
+    private string SyncLabel() => (Sync.IsSyncing, Sync.NextSync) switch
+    {
+        (true, _) => "Syncing…",
+        (false, DateTimeOffset next) => $"Synced {next.Subtract(AppSync.Interval).ToLocalTime():HH:mm} · next {next.ToLocalTime():HH:mm}",
+        (false, null) => "Not synced yet",
+    };
+
+    private static string Detail(ConnectorStatus status, bool signingIn, bool syncing) => (signingIn, syncing, status) switch
+    {
+        (true, _, _) => "Waiting for you in the browser window.",
+        (_, true, _) => "Syncing now.",
+        (_, _, { State: ConnectorState.Ready, LastSynced: DateTimeOffset lastSynced }) => $"Last synced {lastSynced.ToLocalTime():HH:mm}.",
+        _ => status.Message,
+    };
+
+    private static string SigningNote(string name) => name switch
+    {
+        "Aula" => "A browser window has opened. Sign in with MitID there, and approve it in the MitID app on your phone.",
+        "Outlook" => "A browser window has opened. Sign in to your Microsoft account there.",
+        "KampKlar" => "A browser window has opened. Log in to Mit DBU there.",
+        _ => "A browser window has opened. Sign in there.",
+    };
+
+    private static string What(string name) => name switch
+    {
+        "Aula" => "School messages, weekly letters and the school calendar",
+        "Outlook" => "The family calendars, read live when needed",
+        "KampKlar" => "Football activities, sign-ups and changes",
+        _ => "",
+    };
+}

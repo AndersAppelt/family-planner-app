@@ -1,0 +1,271 @@
+@using System.ComponentModel
+@using System.Diagnostics
+@using System.Globalization
+@using System.Text.Encodings.Web
+@using System.Text.Json
+@using Family.Core
+@using Family.Host
+@using Microsoft.Extensions.AI
+@using Microsoft.JSInterop
+@inject AppSync Sync
+@inject IJSRuntime JS
+@* The request log on the family computer (docs/designs/family-app/Log.dc.html, docs/features/request-log.md): every
+   request the assistant sent to its model, by day, read from the log files each time the page opens. *@
+
+<div class="heading">
+    <div class="intro">
+        <h1>Request log</h1>
+        <p>Every request the assistant has sent to a model, as written to the log files.</p>
+    </div>
+    @if (OperatingSystem.IsMacOS())
+    {
+        <button type="button" class="button" disabled="@(!Directory.Exists(Folder))" @onclick="ShowInFinder">Show in Finder</button>
+    }
+</div>
+
+@if (_problem is not null)
+{
+    <p class="problem" role="alert">@_problem</p>
+}
+
+@if (_contents is { Problems.Count: > 0 } withProblems)
+{
+    <div class="problem">
+        <p>Some lines in the log couldn’t be read:</p>
+        <ul>
+            @foreach (string line in withProblems.Problems)
+            {
+                <li>@line</li>
+            }
+        </ul>
+    </div>
+}
+
+@if (_contents is { Requests.Count: 0 })
+{
+    <p class="empty">The assistant hasn’t sent any requests yet.</p>
+}
+else if (_contents is not null)
+{
+    <div class="panes">
+        <section aria-label="Requests" class="requests">
+            <div class="search">
+                <label for="log-search" class="sr-only">Search the log</label>
+                <input id="log-search" type="search" placeholder="Search the log" @bind="_query" @bind:event="oninput" />
+            </div>
+            @foreach (IGrouping<DateTime, LoggedRequest> day in Shown.GroupBy(request => request.Time.ToLocalTime().Date))
+            {
+                <div class="day">@day.Key.ToString("dddd d MMMM", CultureInfo.InvariantCulture)</div>
+                @foreach (LoggedRequest request in day)
+                {
+                    ChatMessage last = request.Messages[^1];
+                    <button type="button" class="request" aria-pressed="@(request == _selected ? "true" : "false")" @onclick="() => Select(request)">
+                        <span class="request-top">
+                            <span class="time">@request.Time.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture)</span>
+                            <span class="meta">@Contents(request)</span>
+                        </span>
+                        <span class="preview">@last.Role.Value: @Describe(last, request.Messages).Preview</span>
+                    </button>
+                }
+            }
+            @if (!Shown.Any())
+            {
+                <p class="none">No requests match.</p>
+            }
+        </section>
+
+        @if (_selected is LoggedRequest selected)
+        {
+            DateTimeOffset local = selected.Time.ToLocalTime();
+            <section aria-label="Request" class="detail">
+                <div class="detail-top">
+                    <div>
+                        <h2>@local.ToString("HH:mm:ss", CultureInfo.InvariantCulture)</h2>
+                        <div class="date">@local.ToString("dddd d MMMM yyyy", CultureInfo.InvariantCulture)</div>
+                    </div>
+                    <div class="actions">
+                        <button type="button" class="button" @onclick="ToggleAll">@(AllOpen(selected) ? "Collapse all" : "Expand all")</button>
+                        <button type="button" class="button" @onclick="CopyAsync">@(_copied ? "Copied" : "Copy as JSON")</button>
+                    </div>
+                </div>
+
+                <dl>
+                    <dt>Endpoint</dt>
+                    <dd>@selected.Endpoint</dd>
+                    <dt>Model</dt>
+                    <dd>@selected.Model</dd>
+                    <dt>Messages</dt>
+                    <dd>@Contents(selected)</dd>
+                    <dt>File</dt>
+                    <dd>@selected.File, line @selected.Line</dd>
+                </dl>
+
+                <div class="messages">
+                    @for (int index = 0; index < selected.Messages.Count; index++)
+                    {
+                        int number = index;
+                        ChatMessage message = selected.Messages[number];
+                        ShownMessage shown = Describe(message, selected.Messages);
+                        bool open = IsOpen(selected, number);
+                        <div class="message">
+                            <button type="button" aria-expanded="@(open ? "true" : "false")" @onclick="() => _open[number] = !open">
+                                <span class="role role-@message.Role.Value">@message.Role.Value</span>
+                                <span class="kind">@shown.Kind</span>
+                                <span class="preview">@(open ? "" : shown.Preview)</span>
+                                <span class="size">@Kilobytes(Size(message))</span>
+                                <svg class="@(open ? "chevron open" : "chevron")" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5C5B56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+                            </button>
+                            @if (open)
+                            {
+                                <div class="@(shown.Code ? "body code" : "body")">@shown.Body</div>
+                            }
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+}
+
+@code {
+    private static readonly JsonSerializerOptions Readable = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+    /// <summary>How the page shows one message: its kind, a one-line preview, its text, and whether that text is code.</summary>
+    internal sealed record ShownMessage(string Kind, string Preview, string Body, bool Code);
+
+    private RequestLogContents? _contents;
+    private string? _problem;
+    private string _query = "";
+    private LoggedRequest? _selected;
+    private Dictionary<int, bool> _open = [];
+    private bool? _all;
+    private bool _copied;
+
+    private string Folder => Path.Combine(Path.GetDirectoryName(Sync.ConfigPath)!, AssistantRequestLog.FolderName); // config.json is in the data folder
+
+    private IEnumerable<LoggedRequest> Shown => _contents is null ? [] : _contents.Requests.Where(request => Matches(request, _query));
+
+    protected override void OnInitialized()
+    {
+        switch (AssistantRequestLog.Read(Folder))
+        {
+            case RequestLogContents contents:
+                _contents = contents;
+                _selected = contents.Requests.FirstOrDefault();
+                break;
+            case Error error:
+                _problem = error.Message;
+                break;
+        }
+    }
+
+    private void Select(LoggedRequest request)
+    {
+        _selected = request;
+        _open = [];
+        _all = null;
+        _copied = false;
+    }
+
+    // The last message is open until the family opens or closes messages; "Expand all" and "Collapse all" reset that.
+    private bool IsOpen(LoggedRequest request, int index) => _open.TryGetValue(index, out bool open) ? open : _all ?? index == request.Messages.Count - 1;
+
+    private bool AllOpen(LoggedRequest request) => Enumerable.Range(0, request.Messages.Count).All(index => IsOpen(request, index));
+
+    private void ToggleAll()
+    {
+        _all = !AllOpen(_selected!);
+        _open = [];
+    }
+
+    private async Task CopyAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("navigator.clipboard.writeText", _selected!.Json);
+            _copied = true;
+            _problem = null;
+        }
+        catch (JSException exception)
+        {
+            _problem = $"Couldn’t copy the request: {exception.Message}";
+        }
+    }
+
+    private void ShowInFinder()
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo("open") { ArgumentList = { Folder } })?.Dispose();
+        }
+        catch (Win32Exception exception)
+        {
+            _problem = $"Couldn’t open {Folder}: {exception.Message}";
+        }
+    }
+
+    private static string Contents(LoggedRequest request) =>
+        $"{request.Messages.Count} messages · {Kilobytes(request.Messages.Sum(Size))}";
+
+    internal static string Kilobytes(int bytes) => (bytes / 1000.0).ToString("0.0", CultureInfo.InvariantCulture) + " KB";
+
+    /// <summary>The message's size as the log writes it.</summary>
+    internal static int Size(ChatMessage message) =>
+        JsonSerializer.SerializeToUtf8Bytes(message, AIJsonUtilities.DefaultOptions.GetTypeInfo(typeof(ChatMessage))).Length;
+
+    /// <summary>Whether a request has <paramref name="query"/> in a message, as the page shows it, or in its model.</summary>
+    internal static bool Matches(LoggedRequest request, string query) =>
+        query.Length == 0
+        || request.Model.Contains(query, StringComparison.OrdinalIgnoreCase)
+        || request.Messages.Any(message => Describe(message, request.Messages).Body.Contains(query, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>A function call shows its name and arguments; a function result names the call it answers.</summary>
+    internal static ShownMessage Describe(ChatMessage message, IReadOnlyList<ChatMessage> sent)
+    {
+        FunctionCallContent[] calls = [.. message.Contents.OfType<FunctionCallContent>()];
+        if (calls.Length > 0)
+        {
+            return new("function call", string.Join(", ", calls.Select(call => call.Name)),
+                string.Join("\n\n", calls.Select(call => call.Name + "\n" + JsonSerializer.Serialize(call.Arguments, Readable))), Code: true);
+        }
+
+        FunctionResultContent[] results = [.. message.Contents.OfType<FunctionResultContent>()];
+        if (results.Length > 0)
+        {
+            string body = string.Join("\n\n", results.Select(result => ResultText(result.Result)));
+            string? name = sent.SelectMany(other => other.Contents).OfType<FunctionCallContent>()
+                .FirstOrDefault(call => call.CallId == results[0].CallId)?.Name;
+            return new("function result", (name is null ? "" : name + ": ") + FirstLine(body), body, Code: false);
+        }
+
+        return new("text", FirstLine(message.Text), message.Text, Code: false);
+    }
+
+    private static string ResultText(object? result) => result switch
+    {
+        null => "",
+        string text => text,
+        JsonElement { ValueKind: JsonValueKind.String } element => element.GetString() ?? "",
+        JsonElement element => Texts(element) ?? JsonSerializer.Serialize(element, Readable),
+        object other => other.ToString() ?? "",
+    };
+
+    // Tool results are logged as content, such as {"$type":"text","text":"..."} or a list of them: show their text.
+    private static string? Texts(JsonElement element)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+        {
+            return element.TryGetProperty("text", out JsonElement text) && text.ValueKind == JsonValueKind.String ? text.GetString() : null;
+        }
+
+        if (element.ValueKind != JsonValueKind.Array)
+        {
+            return null;
+        }
+
+        List<string?> texts = [.. element.EnumerateArray().Select(Texts)];
+        return texts.Count > 0 && texts.All(item => item is not null) ? string.Join("\n", texts) : null;
+    }
+
+    private static string FirstLine(string text) => text.Split('\n', 2)[0];
+}

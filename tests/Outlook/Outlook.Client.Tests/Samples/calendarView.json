@@ -1,0 +1,32 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users('example')/calendars('calendar-1')/calendarView",
+  "value": [
+    {
+      "@odata.etag": "W/\"example-1\"",
+      "id": "event-1",
+      "subject": "Swimming",
+      "isAllDay": false,
+      "isCancelled": false,
+      "isReminderOn": true,
+      "reminderMinutesBeforeStart": 15,
+      "type": "occurrence",
+      "start": { "dateTime": "2026-12-07T16:30:00.0000000", "timeZone": "Romance Standard Time" },
+      "end": { "dateTime": "2026-12-07T17:30:00.0000000", "timeZone": "Romance Standard Time" },
+      "location": { "displayName": "Example Swimming Pool" },
+      "body": { "contentType": "text", "content": "Bring a towel." }
+    },
+    {
+      "@odata.etag": "W/\"example-2\"",
+      "id": "event-2",
+      "subject": "Christmas party",
+      "isAllDay": true,
+      "isCancelled": false,
+      "isReminderOn": false,
+      "reminderMinutesBeforeStart": 1080,
+      "type": "singleInstance",
+      "start": { "dateTime": "2026-12-12T00:00:00.0000000", "timeZone": "Romance Standard Time" },
+      "end": { "dateTime": "2026-12-13T00:00:00.0000000", "timeZone": "Romance Standard Time" },
+      "location": { "displayName": "" }
+    }
+  ]
+}

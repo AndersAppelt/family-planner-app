@@ -1,0 +1,61 @@
+@page "/pair"
+@attribute [AllowAnonymous]
+@using Family.Core
+@using Family.Host
+@inject DevicePairing Pairing
+@inject NavigationManager Navigation
+@* A plain form, not interactive: a device that isn't paired gets no live connection to the host. *@
+
+<main>
+    <h1>Pair this device</h1>
+    <p class="note">Open FamilyPlanner on the Mac, choose Show a pairing code under Devices, and enter the code here.</p>
+
+    @if (_error is not null)
+    {
+        <div class="banner" role="alert">@_error</div>
+    }
+
+    <form method="post" @formname="pair" @onsubmit="PairDevice">
+        <AntiforgeryToken />
+        <label class="field">
+            <span>Code</span>
+            <input name="Code" value="@(Code ?? CodeFromLink)" inputmode="numeric" autocomplete="one-time-code" required />
+        </label>
+        <label class="field">
+            <span>Name this device</span>
+            <input name="Name" value="@Name" placeholder="Kitchen iPad" maxlength="60" required />
+        </label>
+        <button type="submit" class="primary">Pair</button>
+    </form>
+</main>
+
+@code {
+    [CascadingParameter]
+    public HttpContext HttpContext { get; set; } = null!;
+
+    [SupplyParameterFromForm]
+    public string? Code { get; set; }
+
+    /// <summary>The code from the link in the Mac's QR code, filled in for the device.</summary>
+    [SupplyParameterFromQuery(Name = "code")]
+    public string? CodeFromLink { get; set; }
+
+    [SupplyParameterFromForm]
+    public string? Name { get; set; }
+
+    private string? _error;
+
+    private void PairDevice() =>
+        _error = Pairing.Pair(Code ?? "", Name ?? "") switch
+        {
+            string token => SignIn(token),
+            Error error => error.Message,
+        };
+
+    private string? SignIn(string token)
+    {
+        HttpContext.Response.Cookies.Append(FamilyMcpHttp.DeviceCookie, token, FamilyMcpHttp.DeviceCookieOptions);
+        Navigation.NavigateTo(FamilyMcpHttp.CompanionPath); // in a plain form this ends the request with a redirect
+        return null;
+    }
+}

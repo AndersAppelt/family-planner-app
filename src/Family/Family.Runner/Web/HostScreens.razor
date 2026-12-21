@@ -1,0 +1,184 @@
+@using Family.Core
+@using Family.Host
+@using Velopack
+@inject HostNetwork Network
+@* The admin system on the host computer (docs/designs/family-app/Main.dc.html): a header, a side nav and one page at a
+   time, and for whoever may manage the host the home network and the paired devices. The runner signs in itself, so
+   the screens run this same executable. *@
+
+<header class="top">
+    <div class="brand">
+        <div class="logo" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+        </div>
+        <div class="name">FamilyPlanner</div>
+        <span class="badge">Family computer</span>
+    </div>
+    <div class="status">
+        @if (_stopping)
+        {
+            <div class="running" role="status">Stopped. Open FamilyPlanner again to start it.</div>
+        }
+        else
+        {
+            <div class="running">Running · home network @(Network.On ? "on" : "off") · @VersionText(AppInstance.Current.Version)</div>
+            @if (_updateNotice is not null)
+            {
+                <div class="update" role="status">@_updateNotice</div>
+            }
+            @if (CanManageHost && _update is { NewerVersion: not null })
+            {
+                <button type="button" class="secondary" disabled="@_updating" @onclick="UpdateAsync">@(_updating ? "Updating" : "Update")</button>
+            }
+            @if (CanManageHost)
+            {
+                <button type="button" class="secondary" @onclick="Stop">Stop</button>
+            }
+        }
+    </div>
+</header>
+
+<div class="layout">
+    <nav aria-label="Settings">
+        <div class="group">
+            <div class="group-name">Family data</div>
+            @if (CanManageHost)
+            {
+                <button type="button" aria-current="@Current(Page.Members)" @onclick="() => _page = Page.Members">Family members</button>
+            }
+            <button type="button" aria-current="@Current(Page.Connections)" @onclick="() => _page = Page.Connections">Connections</button>
+        </div>
+        <div class="group">
+            <div class="group-name">Assistant</div>
+            <button type="button" aria-current="@Current(Page.Model)" @onclick="() => _page = Page.Model">Model</button>
+            @if (CanManageHost)
+            {
+                <button type="button" aria-current="@Current(Page.Log)" @onclick="() => _page = Page.Log">Request log</button>
+            }
+        </div>
+        @if (CanManageHost)
+        {
+            <div class="group">
+                <div class="group-name">Other devices</div>
+                <button type="button" aria-current="@Current(Page.Devices)" @onclick="() => _page = Page.Devices">Devices and network</button>
+            </div>
+        }
+    </nav>
+
+    @* Hidden rather than removed, so a sign-in or a pairing code lives on while the family looks at another page. *@
+    <main hidden="@(_page != Page.Connections)">
+        <Connections RunnerPath="@RunnerPath" />
+    </main>
+
+    <main hidden="@(_page != Page.Model)">
+        <div class="intro">
+            <h1>Model</h1>
+            <p>The assistant talks to a model on your home network, such as one loaded in LM Studio.</p>
+        </div>
+        <AssistantPanel ConfigPath="@Sync.ConfigPath" />
+    </main>
+
+    @if (CanManageHost && _page == Page.Members)
+    {
+        <main class="wide">
+            <Members />
+        </main>
+    }
+
+    @* Added only while open, so it reads the log again each time the family opens it. *@
+    @if (CanManageHost && _page == Page.Log)
+    {
+        <main class="wide">
+            <RequestLog />
+        </main>
+    }
+
+    @if (CanManageHost)
+    {
+        <main hidden="@(_page != Page.Devices)">
+            <div class="intro">
+                <h1>Devices and network</h1>
+                <p>Paired tablets and phones open the companion, the family’s everyday app. Connections and settings stay on this computer.</p>
+            </div>
+            <HomeNetwork />
+            <Devices Shown="@(_page == Page.Devices)" />
+        </main>
+    }
+</div>
+
+@code {
+    private static readonly string RunnerPath = Environment.ProcessPath ?? throw new InvalidOperationException("The runner has no executable path.");
+
+    private enum Page { Members, Connections, Model, Log, Devices }
+
+    private Page _page = Page.Connections;
+
+    private bool _stopping;
+
+    private string? _updateNotice;
+
+    private UpdateCheck? _update;
+
+    private bool _updating;
+
+    // Each time the admin system opens, so nothing runs in the background; a dev build never looks.
+    protected override async Task OnInitializedAsync()
+    {
+        Result<UpdateCheck> check = await AppUpdates.CheckAsync();
+        _updateNotice = AppUpdates.Notice(check);
+        _update = check switch
+        {
+            UpdateCheck found => found,
+            Error => null,
+        };
+    }
+
+    // Downloads the newer release; Velopack's updater installs it and opens the app again once the host has stopped.
+    private async Task UpdateAsync()
+    {
+        if (_update is not { Manager: UpdateManager manager, Update: UpdateInfo update })
+        {
+            return;
+        }
+
+        _updating = true;
+        _updateNotice = $"Downloading version {_update.NewerVersion}";
+        Result<string> installed = await AppUpdates.DownloadAndApplyOnExitAsync(manager, update, CancellationToken.None);
+        _updateNotice = AppUpdates.InstallNotice(installed);
+        _updating = installed switch
+        {
+            string => true,
+            Error => false,
+        };
+        if (_updating)
+        {
+            StateHasChanged(); // the message, before the connection goes with the host
+            await Task.Delay(300);
+            Lifetime.StopApplication();
+        }
+    }
+
+    [Inject]
+    public IHostApplicationLifetime Lifetime { get; set; } = null!;
+
+    [Inject]
+    public AppSync Sync { get; set; } = null!;
+
+    /// <summary>Whether the page may change how the host runs (<see cref="FamilyPermissions.ManageHost"/>).</summary>
+    [Parameter]
+    public bool CanManageHost { get; set; }
+
+    private string? Current(Page page) => page == _page ? "page" : null;
+
+    // Stops the whole host, as Ctrl+C in its terminal would: the web UI, the MCP server and the sync. The page says so
+    // first, because its connection goes with the host.
+    private async Task Stop()
+    {
+        _stopping = true;
+        await Task.Delay(300); // Blazor renders the message while this waits.
+        Lifetime.StopApplication();
+    }
+
+    // "version 0.0.2" for the installed app; a dev build says "development build" as it is.
+    internal static string VersionText(string version) => version == AppInstance.DevelopmentBuild ? version : $"version {version}";
+}

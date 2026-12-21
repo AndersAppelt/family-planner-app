@@ -1,0 +1,117 @@
+/* The card, buttons and note match AssistantPanel.razor.css in Family.Components. */
+section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+h2 {
+    margin: 0;
+    font-size: 20px;
+    line-height: 26px;
+    font-weight: 700;
+}
+
+.card {
+    background: #FFFFFF;
+    border: 1px solid #E4E2DC;
+    border-radius: 14px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.code {
+    font-size: 32px;
+    line-height: 40px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    font-variant-numeric: tabular-nums;
+}
+
+.qr {
+    width: 200px;
+}
+
+/* The QR code's svg comes from QRCoder, without this component's scope. */
+.qr ::deep svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.link {
+    font-weight: 600;
+    color: #1C1C1A;
+    overflow-wrap: anywhere;
+}
+
+.footer,
+li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.name {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.status {
+    flex: 1 1 260px;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.secondary {
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 10px;
+    border: 1px solid #D6D3CB;
+    background: #FFFFFF;
+    color: #1C1C1A;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+select {
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid #D6D3CB;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #1C1C1A;
+    font: inherit;
+    font-size: 14px;
+}
+
+li > div {
+    flex: 1 1 200px;
+}
+
+select:focus-visible,
+.secondary:focus-visible {
+    outline: 2px solid #2F5D8A;
+    outline-offset: 2px;
+}
+
+.note {
+    margin: 0;
+    font-size: 13px;
+    line-height: 20px;
+    color: #6B6A65;
+}

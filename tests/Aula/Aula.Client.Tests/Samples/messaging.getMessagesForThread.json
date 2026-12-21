@@ -1,0 +1,240 @@
+{
+  "status": { "code": 0, "message": "OK" },
+  "data": {
+    "extraRecipientsCount": null,
+    "firstMessage": {
+      "attachments": null,
+      "canReplyToMessage": true,
+      "deletedAt": null,
+      "hasAttachments": false,
+      "id": "msg-0000",
+      "inviterName": null,
+      "leaverNames": null,
+      "messageType": "Message",
+      "newRecipients": null,
+      "originalRecipients": null,
+      "pendingMedia": false,
+      "sendDateTime": "2026-01-14T15:00:00+01:00",
+      "sender": {
+        "answerDirectlyName": "Test Lærer",
+        "fullName": "Test Lærer",
+        "institutionCode": "T001",
+        "mailBoxOwner": { "id": 1003, "isDeactivated": false, "mailBoxOwnerType": "institutionProfile", "portalRole": "employee", "profileId": 2003 },
+        "metadata": "",
+        "profilePicture": null,
+        "shortName": "TL"
+      },
+      "text": { "html": "<div>Test: Tur på fredag.</div>" }
+    },
+    "folderName": null,
+    "hasSecureDocuments": false,
+    "id": 12001,
+    "institutionCode": "T001",
+    "isArchived": false,
+    "isThreadForwarded": false,
+    "lastReadMessageId": "msg-0001",
+    "mailBoxOwner": { "id": 1001, "isDeactivated": false, "mailBoxOwnerType": "institutionProfile", "portalRole": "guardian", "profileId": 2001 },
+    "marked": false,
+    "messages": [
+      {
+        "attachments": null,
+        "canReplyToMessage": true,
+        "deletedAt": null,
+        "hasAttachments": false,
+        "id": "msg-0001",
+        "inviterName": null,
+        "leaverNames": null,
+        "messageType": "Message",
+        "newRecipients": null,
+        "originalRecipients": null,
+        "pendingMedia": false,
+        "sendDateTime": "2026-01-15T08:30:00+01:00",
+        "sender": {
+          "answerDirectlyName": "Test Forælder",
+          "fullName": "Test Forælder",
+          "institutionCode": "T001",
+          "mailBoxOwner": { "id": 1001, "isDeactivated": false, "mailBoxOwnerType": "institutionProfile", "portalRole": "guardian", "profileId": 2001 },
+          "metadata": "",
+          "profilePicture": { "url": "https://example.invalid/parent.jpg" },
+          "shortName": "TF"
+        },
+        "text": { "html": "<div>Test: Husk madpakke i morgen.</div>" }
+      },
+      {
+        "attachments": [
+          {
+            "creator": {
+              "id": 1003,
+              "institutionCode": "T001",
+              "institutionName": "Test Skole",
+              "institutionRole": "teacher",
+              "mainGroup": null,
+              "metadata": "",
+              "name": "Test Lærer",
+              "profileId": 2003,
+              "profilePicture": null,
+              "role": "employee",
+              "shortName": "TL"
+            },
+            "currentUserCanReport": false,
+            "document": null,
+            "file": null,
+            "id": 5001,
+            "link": null,
+            "media": {
+              "album": null,
+              "allowsComments": false,
+              "canViewComments": false,
+              "commentCount": 0,
+              "conversionStatus": "Completed",
+              "creator": {
+                "id": 1003,
+                "institutionCode": "T001",
+                "institutionName": "Test Skole",
+                "institutionRole": "teacher",
+                "mainGroup": null,
+                "metadata": "",
+                "name": "Test Lærer",
+                "profileId": 2003,
+                "profilePicture": null,
+                "role": "employee",
+                "shortName": "TL"
+              },
+              "currentUserCanDelete": false,
+              "currentUserCanEditMetaData": false,
+              "currentUserCanEditTags": false,
+              "currentUserCanReport": false,
+              "description": "",
+              "duration": null,
+              "extraSmallThumbnailUrl": "https://example.invalid/xs.jpg",
+              "file": {
+                "bucket": "test-bucket",
+                "created": "2026-01-14T15:00:00+01:00",
+                "id": 6001,
+                "key": "test/photo.jpg",
+                "name": "photo.jpg",
+                "scanningStatus": "Ok",
+                "url": "https://example.invalid/photo.jpg"
+              },
+              "hasVideoThumbnail": false,
+              "id": 7001,
+              "isDeleted": false,
+              "isUploadPending": null,
+              "largeThumbnailUrl": "https://example.invalid/l.jpg",
+              "mediaType": "image",
+              "mediumThumbnailUrl": "https://example.invalid/m.jpg",
+              "smallThumbnailUrl": "https://example.invalid/s.jpg",
+              "tags": [],
+              "thumbnailUrl": "https://example.invalid/t.jpg",
+              "title": "Test billede"
+            },
+            "name": "photo.jpg",
+            "status": "Available"
+          },
+          {
+            "creator": {
+              "id": 1003,
+              "institutionCode": "T001",
+              "institutionName": "Test Skole",
+              "institutionRole": "teacher",
+              "mainGroup": null,
+              "metadata": "",
+              "name": "Test Lærer",
+              "profileId": 2003,
+              "profilePicture": null,
+              "role": "employee",
+              "shortName": "TL"
+            },
+            "currentUserCanReport": false,
+            "document": null,
+            "file": {
+              "bucket": "test-bucket",
+              "created": "2026-01-14T15:00:00+01:00",
+              "id": 6002,
+              "key": "test/tur.pdf",
+              "name": "tur.pdf",
+              "scanningStatus": "Ok",
+              "url": "https://example.invalid/tur.pdf"
+            },
+            "id": 5002,
+            "link": null,
+            "media": null,
+            "name": "tur.pdf",
+            "status": "Available"
+          }
+        ],
+        "canReplyToMessage": true,
+        "deletedAt": null,
+        "hasAttachments": true,
+        "id": "msg-0000",
+        "inviterName": null,
+        "leaverNames": null,
+        "messageType": "Message",
+        "newRecipients": null,
+        "originalRecipients": null,
+        "pendingMedia": false,
+        "sendDateTime": "2026-01-14T15:00:00+01:00",
+        "sender": {
+          "answerDirectlyName": "Test Lærer",
+          "fullName": "Test Lærer",
+          "institutionCode": "T001",
+          "mailBoxOwner": { "id": 1003, "isDeactivated": false, "mailBoxOwnerType": "institutionProfile", "portalRole": "employee", "profileId": 2003 },
+          "metadata": "",
+          "profilePicture": null,
+          "shortName": "TL"
+        },
+        "text": { "html": "<div>Test: Tur på fredag.</div>" }
+      }
+    ],
+    "moreMessagesExist": false,
+    "muted": false,
+    "page": 0,
+    "recipients": [
+      {
+        "answerDirectlyName": "Test Forælder",
+        "deletedAt": null,
+        "fullName": "Test Forælder",
+        "lastReadMessageId": "msg-0001",
+        "lastReadTimestamp": "2026-01-15T08:31:00+01:00",
+        "leaveTime": null,
+        "mailBoxOwner": { "id": 1001, "isDeactivated": false, "mailBoxOwnerType": "institutionProfile", "portalRole": "guardian", "profileId": 2001 },
+        "metadata": "",
+        "profilePicture": {
+          "bucket": "test-bucket",
+          "id": 4001,
+          "isImageScalingPending": false,
+          "key": "test/parent.jpg",
+          "scanningStatus": "Ok",
+          "url": "https://example.invalid/parent.jpg"
+        },
+        "shortName": "TF"
+      },
+      {
+        "answerDirectlyName": "Test Lærer",
+        "deletedAt": null,
+        "fullName": "Test Lærer",
+        "lastReadMessageId": null,
+        "lastReadTimestamp": null,
+        "leaveTime": null,
+        "mailBoxOwner": { "id": 1003, "isDeactivated": false, "mailBoxOwnerType": "institutionProfile", "portalRole": "employee", "profileId": 2003 },
+        "metadata": "",
+        "profilePicture": null,
+        "shortName": "TL"
+      }
+    ],
+    "sensitive": false,
+    "subject": "Test: Madpakke",
+    "threadCreator": {
+      "answerDirectlyName": "Test Lærer",
+      "fullName": "Test Lærer",
+      "institutionCode": "T001",
+      "mailBoxOwner": { "id": 1003, "isDeactivated": false, "mailBoxOwnerType": "institutionProfile", "portalRole": "employee", "profileId": 2003 },
+      "metadata": "",
+      "profilePicture": null,
+      "shortName": "TL"
+    },
+    "threadEntityLinkDto": { "entityId": null, "threadType": "Thread" },
+    "threadStartedDateTime": "2026-01-14T15:00:00+01:00",
+    "totalMessageCount": 2
+  }
+}

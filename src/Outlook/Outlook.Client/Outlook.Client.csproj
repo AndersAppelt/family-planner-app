@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Outlook.Client.Tests" />
+    <InternalsVisibleTo Include="Outlook.Tools.Tests" />
+  </ItemGroup>
+
+  <!-- Release builds pass -p:OutlookClientId=<id> so other families sign in without outlook.json
+       (docs/features/outlook-for-other-families.md). -->
+  <ItemGroup Condition="'$(OutlookClientId)' != ''">
+    <AssemblyMetadata Include="OutlookClientId" Value="$(OutlookClientId)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Identity.Client" Version="4.90.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Family\Family.Core\Family.Core.csproj" />
+  </ItemGroup>
+
+</Project>

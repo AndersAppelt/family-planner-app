@@ -1,0 +1,90 @@
+/* Colours from the design: docs/designs/family-app/Chat.dc.html */
+.today {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+h2 {
+    margin: 0;
+    font-size: 20px;
+    line-height: 28px;
+}
+
+ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.block {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: #FFFFFF;
+    border: 1px solid #E4E2DC;
+}
+
+.block.alert {
+    background: #FDEBD3;
+    border-color: #FDEBD3;
+    color: #8A4510;
+}
+
+.title {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+}
+
+.when {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+}
+
+.text,
+.empty,
+.problem {
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+button {
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.act {
+    background: #2F5D8A;
+    border: 1px solid #2F5D8A;
+    color: #FFFFFF;
+}
+
+.act:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.dismiss {
+    background: #FFFFFF;
+    border: 1px solid #E4E2DC;
+    color: inherit;
+}

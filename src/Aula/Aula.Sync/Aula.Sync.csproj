@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <InternalsVisibleTo Include="Aula.Sync.Tests" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\..\Family\Family.Core\Family.Core.csproj" />
+      <ProjectReference Include="..\Aula.Client\Aula.Client.csproj" />
+      <ProjectReference Include="..\Aula.Client.Login\Aula.Client.Login.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.0" />
+      <PackageReference Include="Microsoft.Extensions.DataIngestion.Abstractions" Version="11.1.0-preview.1.26607.12" />
+      <PackageReference Include="PdfPig" Version="0.1.16" />
+    </ItemGroup>
+
+</Project>

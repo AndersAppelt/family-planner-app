@@ -1,0 +1,60 @@
+{
+  "status": {
+    "code": 0,
+    "message": "OK"
+  },
+  "data": [
+    {
+      "activityType": 0,
+      "checkInTime": "07:55:00",
+      "checkOutTime": "",
+      "comment": null,
+      "editablePresenceStates": [],
+      "entryTime": "08:00:00",
+      "exitTime": "15:30:00",
+      "exitWith": null,
+      "id": 41001,
+      "institutionProfile": {
+        "id": 1002,
+        "institutionCode": "T001",
+        "institutionName": "Test Skole",
+        "institutionRole": "daycare",
+        "mainGroup": null,
+        "metadata": "",
+        "name": "Test Barn",
+        "profileId": 2002,
+        "profilePicture": {
+          "bucket": "test-bucket",
+          "id": 51001,
+          "isImageScalingPending": false,
+          "key": "test/profile.jpg",
+          "scanningStatus": "Available",
+          "url": "https://example.invalid/test/profile.jpg"
+        },
+        "role": "child",
+        "shortName": "TB"
+      },
+      "isDefaultEntryTime": true,
+      "isDefaultExitTime": true,
+      "isPlannedTimesOutsideOpeningHours": false,
+      "location": null,
+      "mainGroup": {
+        "allowMembersToBeShown": true,
+        "id": 61001,
+        "institutionCode": "T001",
+        "institutionName": "Test Skole",
+        "isDeactivated": false,
+        "mainGroup": true,
+        "name": "Test Gruppe",
+        "shortName": "TG",
+        "uniGroupType": "Institutional"
+      },
+      "selfDeciderEndTime": "",
+      "selfDeciderStartTime": "",
+      "sleepIntervals": [],
+      "spareTimeActivity": null,
+      "status": 0,
+      "vacationNote": null
+    }
+  ]
+}

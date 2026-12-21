@@ -1,0 +1,348 @@
+@using Family.Core
+@using Family.Host
+@inject FamilyMembers Family
+@inject DevicePairing Pairing
+@inject MemberLinks Links
+@inject AppSync Sync
+@* The family's members on the family computer (docs/designs/family-app/Members.dc.html,
+   docs/features/family-members.md). Each change is saved as soon as a field is left. Their links to the people in the
+   family's apps are suggested and confirmed here (docs/features/member-links.md). Pictures come in a later step.
+   Removing a member removes their devices and links. *@
+
+<div class="heading">
+    <div class="intro">
+        <h1>Family members</h1>
+        <p>The people in the family. Calendars, and later todos, are made for each member.</p>
+    </div>
+    <button type="button" class="primary" @onclick="Add">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+        Add member
+    </button>
+</div>
+
+@if (_error is not null)
+{
+    <p class="problem" role="alert">@_error</p>
+}
+
+@if (Suggestions.Length > 0)
+{
+    <div class="banner" role="status">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>
+        <span>@(Suggestions.Length == 1 ? "1 link suggested from the synced data is" : $"{Suggestions.Length} links suggested from the synced data are") waiting for you to confirm.</span>
+    </div>
+}
+
+@if (_members.Length == 0)
+{
+    <p class="empty">No members yet. Add the first one.</p>
+}
+else
+{
+    <div class="panes">
+        <section class="list" aria-label="Members">
+            @foreach (FamilyMember member in _members)
+            {
+                <button type="button" aria-pressed="@Pressed(member.Id == Selected?.Id)" @onclick="() => _selectedId = member.Id">
+                    <span class="avatar" aria-hidden="true" style="background: @member.Colour">@Initial(member)</span>
+                    <span class="who">
+                        <span class="member-name">@member.Name</span>
+                        <span class="summary">@Summary(member)</span>
+                        <span class="link-summary @(SuggestedFor(member).Length > 0 ? "to-confirm" : null)">@LinkSummary(member)</span>
+                    </span>
+                </button>
+            }
+        </section>
+
+        @if (Selected is FamilyMember current)
+        {
+            @* Keyed, so switching member starts the fields afresh instead of keeping what was typed. *@
+            <section class="member" aria-label="Member" @key="current.Id">
+                <div class="top">
+                    <span class="avatar large" aria-hidden="true" style="background: @current.Colour">@Initial(current)</span>
+                    <div class="title">@current.Name</div>
+                </div>
+
+                <div class="fields">
+                    <div class="field">
+                        <label for="member-name">Name</label>
+                        <input id="member-name" value="@current.Name" @onchange="change => Save(current.Id, member => member with { Name = (string?)change.Value ?? string.Empty })" />
+                    </div>
+                    <div class="field">
+                        <label for="member-birthday">Birthday</label>
+                        <input id="member-birthday" type="date" value="@current.Birthday?.ToString("yyyy-MM-dd")" @onchange="change => Save(current.Id, member => member with { Birthday = DateOnly.TryParse((string?)change.Value, out DateOnly birthday) ? birthday : null })" />
+                    </div>
+                </div>
+
+                <div class="field">
+                    <div id="role-label" class="label">In the family as</div>
+                    <div class="roles" role="group" aria-labelledby="role-label">
+                        <button type="button" aria-pressed="@Pressed(current.Role == DeviceRole.Parent)" @onclick="() => Save(current.Id, member => member with { Role = DeviceRole.Parent })">Parent</button>
+                        <button type="button" aria-pressed="@Pressed(current.Role == DeviceRole.Child)" @onclick="() => Save(current.Id, member => member with { Role = DeviceRole.Child })">Child</button>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <div id="colour-label" class="label">Colour</div>
+                    <div class="swatches" role="group" aria-labelledby="colour-label">
+                        @foreach ((string colour, string label) in Palette)
+                        {
+                            <button type="button" aria-pressed="@Pressed(current.Colour == colour)" aria-label="@label" @onclick="() => Save(current.Id, member => member with { Colour = colour })">
+                                <span style="background: @colour"></span>
+                            </button>
+                        }
+                    </div>
+                    <div class="note">Used for this member’s events in calendars and the week.</div>
+                </div>
+
+                <div class="field">
+                    <h2>In the family’s apps</h2>
+                    <div class="links">
+                        @foreach (LinkRow row in Rows(current))
+                        {
+                            <div class="link">
+                                <div class="app">@row.App</div>
+                                <div class="value @(row.Person is null ? "none" : null)">@(row.Person?.Name ?? (row.App == "Outlook" ? "No calendar chosen" : $"Not found in {row.App}"))</div>
+                                <span class="pill @row.State.ToString().ToLowerInvariant()">@(row.State switch { LinkState.Suggested => "Suggested", LinkState.Linked => "Linked", _ => "Not linked" })</span>
+                                <div class="actions">
+                                    @if (row.State == LinkState.Suggested)
+                                    {
+                                        <button type="button" class="confirm" @onclick="() => Confirm(current, row, row.Person!)">Confirm</button>
+                                    }
+                                    @if (_changing == row)
+                                    {
+                                        <select aria-label="@($"{row.App} for {current.Name}")" @onchange="change => Choose(current, row, (string?)change.Value)">
+                                            <option selected disabled>Choose…</option>
+                                            @if (row.State == LinkState.Linked)
+                                            {
+                                                <option value="">Not linked</option>
+                                            }
+                                            @foreach (AppPerson person in _people.GetValueOrDefault(row.App, []))
+                                            {
+                                                <option value="@person.Id">@person.Name</option>
+                                            }
+                                        </select>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" @onclick="() => _changing = row">@(row.State == LinkState.None ? "Choose…" : "Change")</button>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    @foreach ((string app, string problem) in _peopleProblems)
+                    {
+                        <div class="note">Couldn’t read the people in @app: @problem</div>
+                    }
+                    <div class="note">Suggestions come from the names in the synced data. Nothing is linked until you confirm it.</div>
+                </div>
+
+                <div class="remove">
+                    <button type="button" class="danger" @onclick="() => Remove(current)">Remove @current.Name from the family</button>
+                </div>
+            </section>
+        }
+    </div>
+}
+
+@code {
+    // The design's palette (Members.dc.html); a new member gets the first colour nobody has yet.
+    private static readonly (string Colour, string Label)[] Palette =
+    [
+        ("#2F5D8A", "Blue"),
+        ("#1D5E4E", "Green"),
+        ("#5B4A8A", "Purple"),
+        ("#B4540F", "Orange"),
+        ("#A23B2E", "Red"),
+        ("#0F6C78", "Teal"),
+    ];
+
+    private FamilyMember[] _members = [];
+
+    private string? _selectedId;
+
+    private string? _error;
+
+    private MemberLink[] _links = [];
+
+    // Each app's people, read once when the page opens; an app that can't be read is left out and named.
+    private Dictionary<string, IReadOnlyList<AppPerson>> _people = [];
+
+    private List<(string App, string Problem)> _peopleProblems = [];
+
+    // The row whose Change or Choose… was pressed, showing its list of people.
+    private LinkRow? _changing;
+
+    private enum LinkState { Suggested, Linked, None }
+
+    private sealed record LinkRow(string App, AppPerson? Person, LinkState State);
+
+    private MemberLink[] Suggestions => LinkSuggestions.Suggest(_members, _people, _links);
+
+    private FamilyMember? Selected => _members.FirstOrDefault(member => member.Id == _selectedId) ?? _members.FirstOrDefault();
+
+    protected override async Task OnInitializedAsync()
+    {
+        Show(Family.Members());
+        ShowLinks(Links.Links());
+        switch (HostConfig.EnabledConnectors(Sync.ConfigPath, Sync.Connectors))
+        {
+            case Error error:
+                _error = error.Message;
+                break;
+            case IConnector[] connectors:
+                foreach (IPeopleConnector connector in connectors.OfType<IPeopleConnector>())
+                {
+                    await ReadPeopleAsync(connector);
+                }
+                break;
+        }
+    }
+
+    private async Task ReadPeopleAsync(IPeopleConnector connector)
+    {
+        switch (await connector.PeopleAsync(CancellationToken.None))
+        {
+            case IReadOnlyList<AppPerson> people:
+                _people[connector.Name] = people;
+                break;
+            case Error error:
+                _peopleProblems.Add((connector.Name, error.Message));
+                break;
+        }
+    }
+
+    // Per app: the confirmed links; without one, the suggestions; without those, a row to choose from.
+    private List<LinkRow> Rows(FamilyMember member)
+    {
+        MemberLink[] suggested = SuggestedFor(member);
+        List<LinkRow> rows = [];
+        foreach (string app in _people.Keys.Union(_links.Where(link => link.MemberId == member.Id).Select(link => link.App)))
+        {
+            List<LinkRow> appRows =
+            [
+                .. _links.Where(link => link.MemberId == member.Id && link.App == app).Select(link => new LinkRow(app, new AppPerson(link.AppId, link.Name), LinkState.Linked)),
+                .. suggested.Where(link => link.App == app).Select(link => new LinkRow(app, new AppPerson(link.AppId, link.Name), LinkState.Suggested)),
+            ];
+            rows.AddRange(appRows.Count > 0 ? appRows : [new LinkRow(app, null, LinkState.None)]);
+        }
+
+        return rows;
+    }
+
+    private MemberLink[] SuggestedFor(FamilyMember member) => [.. Suggestions.Where(link => link.MemberId == member.Id)];
+
+    private string LinkSummary(FamilyMember member)
+    {
+        int suggested = SuggestedFor(member).Length;
+        string[] linked = [.. _links.Where(link => link.MemberId == member.Id).Select(link => link.App).Distinct()];
+        return suggested switch
+        {
+            1 => "1 link to confirm",
+            > 1 => $"{suggested} links to confirm",
+            _ => linked.Length > 0 ? $"Linked: {string.Join(" · ", linked)}" : "Not linked yet",
+        };
+    }
+
+    private void Confirm(FamilyMember member, LinkRow row, AppPerson person)
+    {
+        _changing = null;
+        ShowLinks(Links.Link(new MemberLink(member.Id, row.App, person.Id, person.Name)));
+    }
+
+    // A linked row is changed in place: the old link goes, the chosen one comes (none for Not linked, whose value is empty).
+    private void Choose(FamilyMember member, LinkRow row, string? appId)
+    {
+        _changing = null;
+        if (row.State == LinkState.Linked && row.Person is AppPerson old)
+        {
+            ShowLinks(Links.Unlink(member.Id, row.App, old.Id));
+        }
+
+        if (_error is null && _people.GetValueOrDefault(row.App, []).FirstOrDefault(person => person.Id == appId) is AppPerson chosen)
+        {
+            ShowLinks(Links.Link(new MemberLink(member.Id, row.App, chosen.Id, chosen.Name)));
+        }
+    }
+
+    private void ShowLinks(Result<MemberLink[]> result) =>
+        (_links, _error) = result switch
+        {
+            MemberLink[] links => (links, null),
+            Error error => (_links, error.Message),
+        };
+
+    private void Add()
+    {
+        string colour = Palette.Select(swatch => swatch.Colour).FirstOrDefault(colour => _members.All(member => member.Colour != colour)) ?? Palette[0].Colour;
+        switch (Family.Add("New member", null, DeviceRole.Child, colour))
+        {
+            case FamilyMember member:
+                _selectedId = member.Id;
+                Show(Family.Members());
+                break;
+            case Error error:
+                _error = error.Message;
+                break;
+        }
+    }
+
+    // Changes one field on the member as last saved, not as drawn: two quick changes in a row would otherwise undo the first.
+    private void Save(string id, Func<FamilyMember, FamilyMember> change)
+    {
+        if (_members.FirstOrDefault(member => member.Id == id) is FamilyMember member)
+        {
+            Show(Family.Change(change(member)));
+        }
+    }
+
+    // Blazor writes a bool as "True"; ARIA and the styles want "true".
+    private static string Pressed(bool pressed) => pressed ? "true" : "false";
+
+    // The member goes first: a device left behind by a failure then has no member and no access, never a guessed one.
+    private void Remove(FamilyMember member)
+    {
+        Show(Family.Remove(member.Id));
+        if (_error is null)
+        {
+            _error = Pairing.RemoveDevicesOf(member.Id) switch
+            {
+                PairedDevice[] => null,
+                Error error => error.Message,
+            };
+        }
+
+        if (_error is null)
+        {
+            ShowLinks(Links.UnlinkMember(member.Id));
+        }
+    }
+
+    private void Show(Result<FamilyMember[]> result) =>
+        (_members, _error) = result switch
+        {
+            FamilyMember[] members => (members, null),
+            Error error => (_members, error.Message),
+        };
+
+    private static string Initial(FamilyMember member) => member.Name[..1].ToUpperInvariant();
+
+    private static string Summary(FamilyMember member)
+    {
+        string role = member.Role switch
+        {
+            DeviceRole.Parent => "Parent",
+            DeviceRole.Child => "Child",
+            _ => throw new ArgumentOutOfRangeException(nameof(member), member.Role, "Unknown role."),
+        };
+        return member.Birthday is DateOnly birthday ? $"{role} · {Age(birthday)} years" : role;
+    }
+
+    private static int Age(DateOnly birthday)
+    {
+        DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+        int age = today.Year - birthday.Year;
+        return birthday.AddYears(age) > today ? age - 1 : age;
+    }
+}

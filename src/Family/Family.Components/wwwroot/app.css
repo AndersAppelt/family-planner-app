@@ -1,0 +1,25 @@
+html, body {
+    margin: 0;
+    background: #F6F5F2;
+    color: #1C1C1A;
+    font-family: system-ui, -apple-system, sans-serif;
+}
+
+/* A column as tall as the window, so the chat can keep its question box at the bottom. */
+#app {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 20px;
+    background: #FBE4E1;
+    color: #9B2317;
+}

@@ -1,0 +1,216 @@
+{
+  "status": {
+    "code": 0,
+    "message": "OK"
+  },
+  "data": [
+    {
+      "addedToInstitutionCalendar": false,
+      "additionalResourceText": "Test ekstra lokale",
+      "additionalResources": [
+        {
+          "contactPerson": null,
+          "description": null,
+          "displayName": "Test Lokale 2",
+          "id": 81002,
+          "inactiveReason": null,
+          "institutionCode": "T001",
+          "institutionName": "Test Skole",
+          "location": null,
+          "name": "Test Lokale 2",
+          "public": true,
+          "quantity": 1,
+          "resourceCategory": {
+            "description": "Test kategori",
+            "editable": false,
+            "id": 82001,
+            "institution": {
+              "institutionCode": "T001",
+              "name": "Test Skole"
+            },
+            "name": "Test kategori",
+            "resourceType": "other"
+          },
+          "shortName": null,
+          "status": 1
+        }
+      ],
+      "allDay": false,
+      "belongsToProfiles": [
+        1002
+      ],
+      "belongsToResources": [],
+      "createdDateTime": "2026-11-01T10:00:00+01:00",
+      "creatorInstProfileId": null,
+      "creatorName": null,
+      "creatorProfileId": null,
+      "directlyRelated": true,
+      "endDateTime": "2026-12-07T08:45:00+01:00",
+      "hasAttachments": false,
+      "id": 61001,
+      "institutionCode": null,
+      "institutionName": null,
+      "invitedGroups": [
+        {
+          "allowMembersToBeShown": false,
+          "id": 91001,
+          "institutionCode": "T001",
+          "institutionName": "Test Skole",
+          "isDeactivated": false,
+          "mainGroup": true,
+          "name": "Test 3.A",
+          "shortName": "3A",
+          "uniGroupType": "Hovedgruppe"
+        }
+      ],
+      "isRecurringException": false,
+      "lesson": {
+        "hasRelevantNote": false,
+        "lessonId": "test-lesson-1",
+        "lessonStatus": "normal",
+        "participants": [
+          {
+            "participantRole": "primaryTeacher",
+            "teacherId": 71001,
+            "teacherInitials": "TL",
+            "teacherName": "Test Lærer"
+          }
+        ]
+      },
+      "oldAllDay": null,
+      "oldEndDateTime": null,
+      "oldStartDateTime": null,
+      "primaryResource": {
+        "id": 81001,
+        "name": "Test Lokale 1"
+      },
+      "primaryResourceText": "Test Lokale 1",
+      "private": false,
+      "repeating": null,
+      "requiresNewAnswer": false,
+      "responseDeadline": null,
+      "responseRequired": false,
+      "responseStatus": null,
+      "startDateTime": "2026-12-07T08:00:00+01:00",
+      "timeSlot": null,
+      "title": "Test fag",
+      "type": "lesson",
+      "vacationChildrenCountByDates": null
+    },
+    {
+      "addedToInstitutionCalendar": false,
+      "additionalResourceText": null,
+      "additionalResources": [],
+      "allDay": true,
+      "belongsToProfiles": [
+        1002
+      ],
+      "belongsToResources": [],
+      "createdDateTime": "2026-11-01T10:00:00+01:00",
+      "creatorInstProfileId": null,
+      "creatorName": null,
+      "creatorProfileId": null,
+      "directlyRelated": true,
+      "endDateTime": "2026-12-31T00:00:00+01:00",
+      "hasAttachments": false,
+      "id": 61002,
+      "institutionCode": null,
+      "institutionName": null,
+      "invitedGroups": [],
+      "isRecurringException": false,
+      "lesson": null,
+      "oldAllDay": false,
+      "oldEndDateTime": null,
+      "oldStartDateTime": null,
+      "primaryResource": null,
+      "primaryResourceText": null,
+      "private": false,
+      "repeating": null,
+      "requiresNewAnswer": false,
+      "responseDeadline": null,
+      "responseRequired": false,
+      "responseStatus": null,
+      "startDateTime": "2026-12-21T00:00:00+01:00",
+      "timeSlot": null,
+      "title": "Test ferie",
+      "type": "presence_holiday",
+      "vacationChildrenCountByDates": null
+    },
+    {
+      "addedToInstitutionCalendar": false,
+      "additionalResourceText": null,
+      "additionalResources": [],
+      "allDay": false,
+      "belongsToProfiles": [
+        1001,
+        1002
+      ],
+      "belongsToResources": [],
+      "createdDateTime": "2026-11-01T10:00:00+01:00",
+      "creatorInstProfileId": 1101,
+      "creatorName": "Test Lærer",
+      "creatorProfileId": 2101,
+      "directlyRelated": true,
+      "endDateTime": "2026-12-10T18:00:00+01:00",
+      "hasAttachments": false,
+      "id": 61003,
+      "institutionCode": "T001",
+      "institutionName": "Test Skole",
+      "invitedGroups": [
+        {
+          "allowMembersToBeShown": false,
+          "id": 91001,
+          "institutionCode": "T001",
+          "institutionName": "Test Skole",
+          "isDeactivated": false,
+          "mainGroup": true,
+          "name": "Test 3.A",
+          "shortName": "3A",
+          "uniGroupType": "Hovedgruppe"
+        }
+      ],
+      "isRecurringException": false,
+      "lesson": null,
+      "oldAllDay": null,
+      "oldEndDateTime": null,
+      "oldStartDateTime": null,
+      "primaryResource": null,
+      "primaryResourceText": null,
+      "private": false,
+      "repeating": null,
+      "requiresNewAnswer": false,
+      "responseDeadline": null,
+      "responseRequired": true,
+      "responseStatus": "accepted",
+      "startDateTime": "2026-12-10T16:00:00+01:00",
+      "timeSlot": {
+        "childRequired": true,
+        "timeSlots": [
+          {
+            "answers": [
+              {
+                "concerningProfileId": 1002,
+                "id": 92001,
+                "instProfileId": 1001,
+                "selectedTimeSlotIndex": 0
+              }
+            ],
+            "belongsToResource": null,
+            "endDate": "2026-12-10T18:00:00+01:00",
+            "id": 93001,
+            "startDate": "2026-12-10T16:00:00+01:00",
+            "timeSlotIndexes": [
+              {
+                "endTime": "16:15:00",
+                "startTime": "16:00:00"
+              }
+            ]
+          }
+        ]
+      },
+      "title": "Test skole-hjem-samtale",
+      "type": "school_home_meeting",
+      "vacationChildrenCountByDates": null
+    }
+  ]
+}

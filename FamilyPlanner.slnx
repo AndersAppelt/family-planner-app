@@ -1,0 +1,39 @@
+<Solution>
+  <Folder Name="/Family/">
+    <Project Path="src/Family/Family.Components/Family.Components.csproj" />
+    <Project Path="src/Family/Family.Core/Family.Core.csproj" />
+    <Project Path="src/Family/Family.Host/Family.Host.csproj" />
+    <Project Path="src/Family/Family.Runner/Family.Runner.csproj" />
+    <Project Path="src/Family/Family.Workflows/Family.Workflows.csproj" />
+    <Project Path="tests/Family/Family.Host.Tests/Family.Host.Tests.csproj" />
+    <Project Path="tests/Family/Family.Runner.Tests/Family.Runner.Tests.csproj" />
+    <Project Path="tests/Family/Family.Workflows.Tests/Family.Workflows.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Aula/">
+    <Project Path="src/Aula/Aula.Client/Aula.Client.csproj" />
+    <Project Path="src/Aula/Aula.Client.Login/Aula.Client.Login.csproj" />
+    <Project Path="src/Aula/Aula.Sync/Aula.Sync.csproj" />
+    <Project Path="src/Aula/Aula.Sync.Runner/Aula.Sync.Runner.csproj" />
+    <Project Path="src/Aula/Aula.Tools/Aula.Tools.csproj" />
+    <Project Path="tests/Aula/Aula.Client.Tests/Aula.Client.Tests.csproj" />
+    <Project Path="tests/Aula/Aula.Client.Login.Tests/Aula.Client.Login.Tests.csproj" />
+    <Project Path="tests/Aula/Aula.Sync.Tests/Aula.Sync.Tests.csproj" />
+    <Project Path="tests/Aula/Aula.Tools.Tests/Aula.Tools.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Outlook/">
+    <Project Path="src/Outlook/Outlook.Client/Outlook.Client.csproj" />
+    <Project Path="src/Outlook/Outlook.Runner/Outlook.Runner.csproj" />
+    <Project Path="src/Outlook/Outlook.Tools/Outlook.Tools.csproj" />
+    <Project Path="tests/Outlook/Outlook.Client.Tests/Outlook.Client.Tests.csproj" />
+    <Project Path="tests/Outlook/Outlook.Tools.Tests/Outlook.Tools.Tests.csproj" />
+  </Folder>
+  <Folder Name="/KampKlar/">
+    <Project Path="src/KampKlar/KampKlar.Client/KampKlar.Client.csproj" />
+    <Project Path="src/KampKlar/KampKlar.Runner/KampKlar.Runner.csproj" />
+    <Project Path="src/KampKlar/KampKlar.Sync/KampKlar.Sync.csproj" />
+    <Project Path="src/KampKlar/KampKlar.Tools/KampKlar.Tools.csproj" />
+    <Project Path="tests/KampKlar/KampKlar.Client.Tests/KampKlar.Client.Tests.csproj" />
+    <Project Path="tests/KampKlar/KampKlar.Sync.Tests/KampKlar.Sync.Tests.csproj" />
+    <Project Path="tests/KampKlar/KampKlar.Tools.Tests/KampKlar.Tools.Tests.csproj" />
+  </Folder>
+</Solution>

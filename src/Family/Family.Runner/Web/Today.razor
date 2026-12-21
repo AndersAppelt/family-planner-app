@@ -1,0 +1,166 @@
+@using System.Globalization
+@using Family.Core
+@using Family.Host
+@implements IDisposable
+@inject AppSync Sync
+@* The companion's Today list (docs/features/workflows-mvp.md): the workflows' open blocks, soonest first. Live, so it
+   follows each sync, which writes the blocks before it tells the pages. Proposals and receipts get their buttons only
+   on a device that may change things (a parent's); approving runs the proposal's tool call (BlockActions). *@
+
+<section class="today" aria-labelledby="today-heading">
+    <h2 id="today-heading">Today</h2>
+    @if (_actionProblem is string actionProblem)
+    {
+        <p class="problem" role="alert">@actionProblem</p>
+    }
+    @if (_problem is string problem)
+    {
+        <p class="problem" role="alert">@problem</p>
+    }
+    else if (_blocks.Length == 0)
+    {
+        <p class="empty">Nothing needs you right now.</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (Block block in _blocks)
+            {
+                <li class="block @block.Type.ToString().ToLowerInvariant()">
+                    <span class="title">@block.Title</span>
+                    @if (block.At is DateTimeOffset at)
+                    {
+                        <span class="when">@When(at)</span>
+                    }
+                    <span class="text">@block.Text</span>
+                    @if (CanAct && block.Type is BlockType.Proposal or BlockType.Receipt)
+                    {
+                        <div class="actions">
+                            @foreach (BlockAction action in block.Actions ?? [])
+                            {
+                                <button type="button" class="act" disabled="@_running" @onclick="() => ApproveAsync(block, action)">@action.Label</button>
+                            }
+                            <button type="button" class="dismiss" disabled="@_running" @onclick="() => Dismiss(block)">Dismiss</button>
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    /// <summary>Whether this device may act on proposals: a parent's may (the change_data permission).</summary>
+    [Parameter]
+    public bool CanAct { get; set; }
+
+    // The family's time, as the workflows write it (KampKlarNeedsAnswer), whatever the host computer is set to.
+    private static readonly TimeZoneInfo DanishTime = TimeZoneInfo.FindSystemTimeZoneById("Europe/Copenhagen");
+
+    private Block[] _blocks = [];
+
+    private string? _problem;
+
+    // Why the last approval did nothing; a successful one leaves a receipt in the list instead.
+    private string? _actionProblem;
+
+    private bool _running;
+
+    protected override void OnInitialized()
+    {
+        Sync.Synced += OnSynced;
+        Show(Read());
+    }
+
+    public void Dispose() => Sync.Synced -= OnSynced;
+
+    // Raised on the sync's thread, so it renders when the page is free.
+    private void OnSynced(Result<ConnectorStatus[]> result) =>
+        _ = InvokeAsync(() =>
+        {
+            Show(Read());
+            StateHasChanged();
+        });
+
+    /// <summary>When a block matters, in Danish time, such as "Fri 18 Dec, 17:00"; the date alone when it has no time.</summary>
+    internal static string When(DateTimeOffset at)
+    {
+        DateTimeOffset local = TimeZoneInfo.ConvertTime(at, DanishTime);
+        string date = local.ToString("ddd d MMM", CultureInfo.InvariantCulture);
+        // KampKlarNeedsAnswer writes midnight for an activity without a start time.
+        return local.TimeOfDay == TimeSpan.Zero ? date : $"{date}, {local:HH:mm}";
+    }
+
+    private void Show(Result<Block[]> result) =>
+        (_blocks, _problem) = result switch
+        {
+            Block[] blocks => (blocks, null),
+            Error error => (_blocks, error.Message),
+        };
+
+    private async Task ApproveAsync(Block block, BlockAction action)
+    {
+        if (!CanAct || _running)
+        {
+            return; // the buttons are only shown to a device that may act, and are off while one runs
+        }
+
+        _running = true;
+        // Not cancelled when the page closes: once claimed, the call should finish and leave its receipt or reopen the card.
+        Result<string> ran = HostConfig.McpToken(Sync.ConfigPath) switch
+        {
+            Error error => error,
+            string token => await BlockActions.ApproveAsync(Sync.DatabasePath, new Uri(FamilyMcpHttp.OwnMcpEndpoint), token, block, action,
+                TimeProvider.System, CancellationToken.None),
+        };
+        _running = false;
+        _actionProblem = ran switch
+        {
+            Error error => error.Message,
+            string => null,
+        };
+        Show(Read());
+    }
+
+    private void Dismiss(Block block)
+    {
+        if (!CanAct)
+        {
+            return; // the button is only shown to a device that may act
+        }
+
+        Result<bool> dismissed = BlockStore.Open(Sync.DatabasePath) switch
+        {
+            Error error => error,
+            BlockStore store => DismissIn(store, block),
+        };
+        Show(dismissed switch
+        {
+            Error error => error,
+            bool => Read(), // false: a sync closed it meanwhile, and the list re-reads either way
+        });
+    }
+
+    private static Result<bool> DismissIn(BlockStore store, Block block)
+    {
+        using (store)
+        {
+            return store.Dismiss(block.Workflow, block.Key);
+        }
+    }
+
+    private Result<Block[]> Read() =>
+        BlockStore.Open(Sync.DatabasePath) switch
+        {
+            Error error => error,
+            BlockStore store => ReadFrom(store),
+        };
+
+    private static Result<Block[]> ReadFrom(BlockStore store)
+    {
+        using (store)
+        {
+            return store.OpenBlocks();
+        }
+    }
+}

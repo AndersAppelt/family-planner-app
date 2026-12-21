@@ -1,0 +1,65 @@
+@using Family.Core
+@using Family.Host
+@inject HostNetwork Network
+@inject HostRestart Restart
+
+<section aria-labelledby="network-heading">
+    <h2 id="network-heading">Home network</h2>
+    <div class="card">
+        <div class="footer">
+            <div>
+                <div class="name">Open FamilyPlanner to the home network</div>
+                <div class="note">Paired tablets and phones open it in their browser, and AI apps on other computers reach the MCP server with its token.</div>
+            </div>
+            <button type="button" class="switch" aria-pressed="@(Network.On ? "true" : "false")" aria-label="Open to the home network"
+                    disabled="@_restarting" @onclick="ToggleAsync">
+                <span class="track"><span class="knob"></span></span>
+            </button>
+        </div>
+        @if (_restarting)
+        {
+            <div class="status" role="status">Restarting so it listens on the new addresses. This page comes back in a few seconds.</div>
+        }
+        else if (_error is not null)
+        {
+            <div class="status problem" role="alert">@_error</div>
+        }
+        else if (Network.On)
+        {
+            <div class="status" role="status">
+                On a paired device, open
+                @foreach (string address in HostNetwork.Addresses())
+                {
+                    <code>@address</code>
+                }
+            </div>
+        }
+    </div>
+    <p class="note">The home network is plain HTTP: the device cookie and the MCP token cross it unencrypted.</p>
+</section>
+
+@code {
+    private bool _restarting;
+
+    private string? _error;
+
+    private Task ToggleAsync() =>
+        HostConfig.SetNetwork(Network.ConfigPath, !Network.On) switch
+        {
+            bool => RestartAsync(),
+            Error error => ShowError(error),
+        };
+
+    private async Task RestartAsync()
+    {
+        _restarting = true;
+        await Task.Delay(TimeSpan.FromMilliseconds(300)); // lets the page show why it is about to reconnect
+        Restart.Request();
+    }
+
+    private Task ShowError(Error error)
+    {
+        _error = error.Message;
+        return Task.CompletedTask;
+    }
+}

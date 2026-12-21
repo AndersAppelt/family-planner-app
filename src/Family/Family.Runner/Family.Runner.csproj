@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Family.Components\Family.Components.csproj" />
+    <ProjectReference Include="..\Family.Core\Family.Core.csproj" />
+    <ProjectReference Include="..\Family.Host\Family.Host.csproj" />
+    <ProjectReference Include="..\Family.Workflows\Family.Workflows.csproj" />
+    <ProjectReference Include="..\..\Aula\Aula.Tools\Aula.Tools.csproj" />
+    <ProjectReference Include="..\..\KampKlar\KampKlar.Tools\KampKlar.Tools.csproj" />
+    <ProjectReference Include="..\..\Outlook\Outlook.Tools\Outlook.Tools.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol" Version="2.4.0" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.0" />
+    <PackageReference Include="QRCoder" Version="1.9.0" />
+    <!-- Installs and updates the released app; keep its version equal to vpk's in .github/workflows/release.yml. -->
+    <PackageReference Include="Velopack" Version="1.2.161" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Family.Runner.Tests" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- The executable AI apps run: family mcp. -->
+    <AssemblyName>family</AssemblyName>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

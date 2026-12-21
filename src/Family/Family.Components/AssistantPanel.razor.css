@@ -1,0 +1,84 @@
+/* The card, buttons and note match Connections.razor.css. */
+section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.card {
+    background: #FFFFFF;
+    border: 1px solid #E4E2DC;
+    border-radius: 14px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+input,
+select {
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #D6D3CB;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #1C1C1A;
+    font: inherit;
+    font-weight: 400;
+}
+
+input:focus-visible,
+select:focus-visible,
+.secondary:focus-visible {
+    outline: 2px solid #2F5D8A;
+    outline-offset: 2px;
+}
+
+.hint {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 400;
+    color: #5C5B56;
+}
+
+.footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.status {
+    flex: 1 1 260px;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.status.ready { color: #1D5E4E; }
+.status.problem { color: #8A4510; }
+
+.secondary {
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 10px;
+    border: 1px solid #D6D3CB;
+    background: #FFFFFF;
+    color: #1C1C1A;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.secondary:disabled {
+    cursor: default;
+    opacity: 0.6;
+}

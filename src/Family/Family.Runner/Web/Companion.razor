@@ -1,0 +1,47 @@
+@page "/app"
+@using Family.Host
+@attribute [Authorize(Policy = FamilyPermissions.UseCompanion)]
+@inject IAuthorizationService Authorization
+@inject AppSync Sync
+@* The companion: the family's app on a paired tablet or phone (docs/features/admin-and-companion.md). A device that may
+   use the assistant gets the chat, the same one as on the host computer, with the tools its permissions allow; any
+   other gets a home screen. *@
+
+@* Live, so it follows each sync. *@
+<CompanionHeader @rendermode="new InteractiveServerRenderMode(prerender: false)" />
+
+@if (_canUseAssistant)
+{
+    <main class="chat">
+        <Today CanAct="@_access.Change" @rendermode="new InteractiveServerRenderMode(prerender: false)" />
+        @* Not prerendered, like the host computer's screens: the chat starts its MCP server once, in the live connection. *@
+        <ChatPanel DataFolder="@DataFolder" ConfigPath="@Sync.ConfigPath" McpEndpoint="@FamilyMcpHttp.OwnMcpEndpoint" Access="@_access"
+                   @rendermode="new InteractiveServerRenderMode(prerender: false)" />
+    </main>
+}
+else
+{
+    <main>
+        <h1>FamilyPlanner</h1>
+        <Today CanAct="@_access.Change" @rendermode="new InteractiveServerRenderMode(prerender: false)" />
+    </main>
+}
+
+@code {
+    [CascadingParameter]
+    public HttpContext HttpContext { get; set; } = null!;
+
+    private bool _canUseAssistant;
+
+    private ToolAccess _access = new(Read: false, Change: false);
+
+    private string DataFolder => Path.GetDirectoryName(Sync.ConfigPath)!; // config.json is in the data folder
+
+    protected override async Task OnInitializedAsync()
+    {
+        _canUseAssistant = await MayAsync(FamilyPermissions.UseAssistant);
+        _access = new ToolAccess(Read: await MayAsync(FamilyPermissions.ReadData), Change: await MayAsync(FamilyPermissions.ChangeData));
+    }
+
+    private async Task<bool> MayAsync(string permission) => (await Authorization.AuthorizeAsync(HttpContext.User, permission)).Succeeded;
+}

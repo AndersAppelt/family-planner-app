@@ -1,0 +1,331 @@
+{
+  "status": {
+    "code": 0,
+    "message": "OK"
+  },
+  "data": {
+    "hasMorePosts": false,
+    "posts": [
+      {
+        "allowComments": true,
+        "attachments": [
+          {
+            "creator": {
+              "id": 1003,
+              "institutionCode": "T001",
+              "institutionName": "Test Skole",
+              "institutionRole": "teacher",
+              "mainGroup": null,
+              "metadata": "",
+              "name": "Test Lærer",
+              "profileId": 2003,
+              "profilePicture": null,
+              "role": "employee",
+              "shortName": "TL"
+            },
+            "currentUserCanReport": false,
+            "document": null,
+            "file": {
+              "bucket": "test-bucket",
+              "created": "2026-11-28T09:00:00+01:00",
+              "id": 6001,
+              "key": "test/plan.pdf",
+              "name": "plan.pdf",
+              "scanningStatus": "Ok",
+              "url": "https://example.invalid/plan.pdf"
+            },
+            "id": 5001,
+            "link": null,
+            "media": null,
+            "name": "plan.pdf",
+            "status": "Available"
+          }
+        ],
+        "canCurrentUserComment": true,
+        "canCurrentUserDelete": false,
+        "canCurrentUserReport": true,
+        "commentCount": 0,
+        "content": {
+          "html": "<p>Test: Vi klipper julepynt på fredag.</p>"
+        },
+        "editedAt": null,
+        "expireAt": "2027-06-30T00:00:00+02:00",
+        "id": 31001,
+        "importantFrom": null,
+        "importantTo": null,
+        "isBookmarked": false,
+        "isExpired": false,
+        "isImportant": false,
+        "isPublished": true,
+        "ownerProfile": {
+          "firstName": "Test",
+          "fullName": "Test Lærer",
+          "gender": "Unknown",
+          "id": 1003,
+          "institution": {
+            "administrativeAuthority": {
+              "id": 8001,
+              "institutionCodes": [],
+              "name": "Test Forvaltning"
+            },
+            "institutionCode": "T001",
+            "institutionName": "Test Skole",
+            "municipalityCode": "999",
+            "municipalityName": "Test Kommune",
+            "type": "school"
+          },
+          "lastName": "Lærer",
+          "mailBoxId": 1103,
+          "mainGroupName": null,
+          "metadata": "",
+          "profileId": 2003,
+          "profilePicture": null,
+          "role": "employee",
+          "shortName": "TL",
+          "uniPersonId": 3003
+        },
+        "pendingMedia": false,
+        "publishAt": "2026-11-28T09:00:00+01:00",
+        "relatedProfiles": [
+          {
+            "firstName": "Test",
+            "fullName": "Test Barn",
+            "gender": "Unknown",
+            "id": 1002,
+            "institution": {
+              "administrativeAuthority": {
+                "id": 8001,
+                "institutionCodes": [],
+                "name": "Test Forvaltning"
+              },
+              "institutionCode": "T001",
+              "institutionName": "Test Skole",
+              "municipalityCode": "999",
+              "municipalityName": "Test Kommune",
+              "type": "school"
+            },
+            "lastName": "Barn",
+            "mailBoxId": 1102,
+            "mainGroupName": "Test 2.A",
+            "metadata": "",
+            "profileId": 2002,
+            "profilePicture": {
+              "bucket": "test-bucket",
+              "id": 4001,
+              "isImageScalingPending": false,
+              "key": "child.jpg",
+              "scanningStatus": "Ok",
+              "url": "https://example.invalid/child.jpg"
+            },
+            "role": "child",
+            "shortName": "TB",
+            "uniPersonId": 3002
+          }
+        ],
+        "sharedWithGroups": [
+          {
+            "allowMembersToBeShown": true,
+            "id": 9001,
+            "institutionCode": "T001",
+            "institutionName": "Test Skole",
+            "isDeactivated": false,
+            "mainGroup": true,
+            "name": "Test 2.A",
+            "portalRoles": [
+              "guardian",
+              "child"
+            ],
+            "shortName": "Tes"
+          }
+        ],
+        "timestamp": "2026-11-28T09:00:00+01:00",
+        "title": "Test: Juleklip"
+      },
+      {
+        "allowComments": true,
+        "attachments": [
+          {
+            "creator": {
+              "id": 1003,
+              "institutionCode": "T001",
+              "institutionName": "Test Skole",
+              "institutionRole": "teacher",
+              "mainGroup": null,
+              "metadata": "",
+              "name": "Test Lærer",
+              "profileId": 2003,
+              "profilePicture": {
+                "bucket": "test-bucket",
+                "id": 4003,
+                "isImageScalingPending": false,
+                "key": "teacher.jpg",
+                "scanningStatus": "Ok",
+                "url": "https://example.invalid/teacher.jpg"
+              },
+              "role": "employee",
+              "shortName": "TL"
+            },
+            "currentUserCanReport": false,
+            "document": null,
+            "file": null,
+            "id": 5002,
+            "link": null,
+            "media": {
+              "album": null,
+              "allowsComments": false,
+              "canViewComments": false,
+              "commentCount": 0,
+              "conversionStatus": "Completed",
+              "creator": {
+                "id": 1003,
+                "institutionCode": "T001",
+                "institutionName": "Test Skole",
+                "institutionRole": "teacher",
+                "mainGroup": null,
+                "metadata": "",
+                "name": "Test Lærer",
+                "profileId": 2003,
+                "profilePicture": null,
+                "role": "employee",
+                "shortName": "TL"
+              },
+              "currentUserCanDelete": false,
+              "currentUserCanEditMetaData": false,
+              "currentUserCanEditTags": false,
+              "currentUserCanReport": false,
+              "description": "",
+              "duration": null,
+              "extraSmallThumbnailUrl": "https://example.invalid/xs.jpg",
+              "file": {
+                "bucket": "test-bucket",
+                "created": "2026-11-28T09:00:00+01:00",
+                "id": 6002,
+                "key": "test/photo.jpg",
+                "name": "photo.jpg",
+                "scanningStatus": "Ok",
+                "url": "https://example.invalid/photo.jpg"
+              },
+              "hasVideoThumbnail": false,
+              "id": 7002,
+              "isDeleted": false,
+              "isUploadPending": null,
+              "largeThumbnailUrl": "https://example.invalid/l.jpg",
+              "mediaType": "image",
+              "mediumThumbnailUrl": "https://example.invalid/m.jpg",
+              "smallThumbnailUrl": "https://example.invalid/s.jpg",
+              "tags": [],
+              "thumbnailUrl": "https://example.invalid/t.jpg",
+              "title": "Test billede"
+            },
+            "name": "photo.jpg",
+            "status": "Available"
+          }
+        ],
+        "canCurrentUserComment": true,
+        "canCurrentUserDelete": false,
+        "canCurrentUserReport": true,
+        "commentCount": 0,
+        "content": {
+          "html": "<p>Test: Forældremøde i næste uge.</p>"
+        },
+        "editedAt": "2026-11-21T08:00:00+01:00",
+        "expireAt": "2027-06-30T00:00:00+02:00",
+        "id": 31000,
+        "importantFrom": "2026-11-20T12:00:00+01:00",
+        "importantTo": "2026-11-27T12:00:00+01:00",
+        "isBookmarked": false,
+        "isExpired": false,
+        "isImportant": true,
+        "isPublished": true,
+        "ownerProfile": {
+          "firstName": "Test",
+          "fullName": "Test Leder",
+          "gender": "Unknown",
+          "id": 1004,
+          "institution": {
+            "administrativeAuthority": {
+              "id": 8001,
+              "institutionCodes": [],
+              "name": "Test Forvaltning"
+            },
+            "institutionCode": "T001",
+            "institutionName": "Test Skole",
+            "municipalityCode": "999",
+            "municipalityName": "Test Kommune",
+            "type": "school"
+          },
+          "lastName": "Leder",
+          "mailBoxId": 1104,
+          "mainGroupName": null,
+          "metadata": "",
+          "profileId": 2004,
+          "profilePicture": {
+            "bucket": "test-bucket",
+            "id": 4002,
+            "isImageScalingPending": false,
+            "key": "leader.jpg",
+            "scanningStatus": "Ok",
+            "url": "https://example.invalid/leader.jpg"
+          },
+          "role": "employee",
+          "shortName": "TLe",
+          "uniPersonId": 3004
+        },
+        "pendingMedia": false,
+        "publishAt": "2026-11-20T12:00:00+01:00",
+        "relatedProfiles": [
+          {
+            "firstName": "Test",
+            "fullName": "Test Barn",
+            "gender": "Unknown",
+            "id": 1002,
+            "institution": {
+              "administrativeAuthority": {
+                "id": 8001,
+                "institutionCodes": [],
+                "name": "Test Forvaltning"
+              },
+              "institutionCode": "T001",
+              "institutionName": "Test Skole",
+              "municipalityCode": "999",
+              "municipalityName": "Test Kommune",
+              "type": "school"
+            },
+            "lastName": "Barn",
+            "mailBoxId": 1102,
+            "mainGroupName": "Test 2.A",
+            "metadata": "",
+            "profileId": 2002,
+            "profilePicture": {
+              "bucket": "test-bucket",
+              "id": 4001,
+              "isImageScalingPending": false,
+              "key": "child.jpg",
+              "scanningStatus": "Ok",
+              "url": "https://example.invalid/child.jpg"
+            },
+            "role": "child",
+            "shortName": "TB",
+            "uniPersonId": 3002
+          }
+        ],
+        "sharedWithGroups": [
+          {
+            "allowMembersToBeShown": true,
+            "id": 9001,
+            "institutionCode": "T001",
+            "institutionName": "Test Skole",
+            "isDeactivated": false,
+            "mainGroup": true,
+            "name": "Test 2.A",
+            "portalRoles": null,
+            "shortName": "Tes"
+          }
+        ],
+        "timestamp": "2026-11-20T12:00:00+01:00",
+        "title": "Test: Forældremøde"
+      }
+    ],
+    "profileLastSeenPostDate": "2026-11-25T18:00:00+01:00"
+  }
+}
