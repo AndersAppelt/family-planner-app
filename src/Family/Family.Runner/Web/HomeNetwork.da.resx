@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Heading" xml:space="preserve">
+    <value>Hjemmenetværk</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Åbn FamilyPlanner for hjemmenetværket</value>
+  </data>
+  <data name="OpenNote" xml:space="preserve">
+    <value>Forbundne tablets og telefoner åbner den i deres browser, og AI-apps på andre computere når MCP-serveren med dens token.</value>
+  </data>
+  <data name="OpenLabel" xml:space="preserve">
+    <value>Åbn for hjemmenetværket</value>
+  </data>
+  <data name="Restarting" xml:space="preserve">
+    <value>Genstarter, så den lytter på de nye adresser. Siden kommer tilbage om få sekunder.</value>
+  </data>
+  <data name="OnAPairedDevice" xml:space="preserve">
+    <value>På en forbundet enhed, åbn</value>
+  </data>
+  <data name="PlainHttp" xml:space="preserve">
+    <value>Hjemmenetværket bruger almindelig HTTP: enhedens cookie og MCP-tokenet sendes ukrypteret over det.</value>
+  </data>
+</root>

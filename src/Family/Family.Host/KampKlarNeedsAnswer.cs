@@ -67,13 +67,13 @@ public static class KampKlarNeedsAnswer
     {
         string meeting = (activity.MeetingTime, activity.MeetingPlace) switch
         {
-            (string time, string place) => $" Meet at {time}, {place}.",
-            (string time, null) => $" Meet at {time}.",
-            (null, string place) => $" Meet at {place}.",
+            (string time, string place) => " " + BlockTexts.Get("MeetAtTimeAndPlace", time, place),
+            (string time, null) => " " + BlockTexts.Get("MeetAtTime", time),
+            (null, string place) => " " + BlockTexts.Get("MeetAtPlace", place),
             (null, null) => "",
         };
         return new Block(Workflow, $"kampklar:{activity.Id}:{activity.Child}", BlockType.Proposal, BlockState.Open,
-            activity.Title, $"{activity.Child} hasn't answered yet.{meeting}",
+            activity.Title, BlockTexts.Get("NotAnswered", activity.Child) + meeting,
             At(activity), Actions(activity));
     }
 
@@ -85,12 +85,12 @@ public static class KampKlarNeedsAnswer
         List<BlockAction> actions = [];
         if (offered.Contains("Tilmeld") || offered.Contains("Til rådighed"))
         {
-            actions.Add(new BlockAction("Sign up", "kampklar_sign_up", new JsonObject { ["activityId"] = activity.Id }.ToJsonString()));
+            actions.Add(new BlockAction(BlockTexts.Get("SignUp"), "kampklar_sign_up", new JsonObject { ["activityId"] = activity.Id }.ToJsonString()));
         }
 
         if (offered.Contains("Frameld"))
         {
-            actions.Add(new BlockAction("Sign off", "kampklar_sign_off",
+            actions.Add(new BlockAction(BlockTexts.Get("SignOff"), "kampklar_sign_off",
                 new JsonObject { ["activityId"] = activity.Id, ["comment"] = "" }.ToJsonString()));
         }
 

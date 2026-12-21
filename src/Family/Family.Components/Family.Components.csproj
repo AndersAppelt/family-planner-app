@@ -10,6 +10,8 @@
   <ItemGroup>
     <SupportedPlatform Include="browser" />
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="11.0.0" />
+    <!-- IStringLocalizer for the screens' texts; the host gives it with AddLocalization (docs/features/ui-translations.md). -->
+    <PackageReference Include="Microsoft.Extensions.Localization.Abstractions" Version="11.0.0" />
   </ItemGroup>
 
   <PropertyGroup>

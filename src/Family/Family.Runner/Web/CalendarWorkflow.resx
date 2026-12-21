@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Heading" xml:space="preserve">
+    <value>Workflows</value>
+  </data>
+  <data name="Acts" xml:space="preserve">
+    <value>Keep KampKlar activities in the calendar on its own</value>
+  </data>
+  <data name="ActsNote" xml:space="preserve">
+    <value>After each sync, up to {0} activities a child is going to are added to “Familie (assistent)”, or moved there when KampKlar changes them, and up to {0} a child no longer goes to are removed, each with a receipt on Today. Off, each one waits on Today for a parent to approve.</value>
+  </data>
+  <data name="ActsLabel" xml:space="preserve">
+    <value>Keep KampKlar activities in the calendar on its own</value>
+  </data>
+</root>

@@ -13,7 +13,7 @@ public static class SignInAlerts
     public static Block[] From(IEnumerable<ConnectorStatus> states) =>
         [.. states.Where(status => status.State == ConnectorState.NeedsSignIn)
             .Select(status => new Block(Workflow, status.Name.ToLowerInvariant(), BlockType.Alert, BlockState.Open,
-                $"{status.Name} needs a sign-in", "Sign in on the family computer."))];
+                BlockTexts.Get("NeedsSignIn", status.Name), BlockTexts.Get("SignInOnComputer")))];
 
     /// <summary>Saves the alerts for <paramref name="states"/> in the family's database file.</summary>
     public static Result<int> Write(string databasePath, IEnumerable<ConnectorStatus> states, TimeProvider timeProvider) =>

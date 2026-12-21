@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Settings" xml:space="preserve">
+    <value>Model settings</value>
+  </data>
+  <data name="Endpoint" xml:space="preserve">
+    <value>Endpoint</value>
+  </data>
+  <data name="EndpointHint" xml:space="preserve">
+    <value>A chat-completions address on your home network.</value>
+  </data>
+  <data name="Model" xml:space="preserve">
+    <value>Model</value>
+  </data>
+  <data name="PickModel" xml:space="preserve">
+    <value>Pick a model</value>
+  </data>
+  <data name="CheckAgain" xml:space="preserve">
+    <value>Check again</value>
+  </data>
+  <data name="Checking" xml:space="preserve">
+    <value>Checking the model server…</value>
+  </data>
+  <data name="Ready" xml:space="preserve">
+    <value>Ready: {0}.</value>
+  </data>
+  <data name="NotOffered" xml:space="preserve">
+    <value>{0} is not offered at this address. Pick another model.</value>
+  </data>
+  <data name="PickOne" xml:space="preserve">
+    <value>The server answers with {0} models. Pick one.</value>
+  </data>
+</root>

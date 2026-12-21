@@ -229,6 +229,21 @@ public sealed class AppSyncTests
         });
     }
 
+    [Test]
+    public async Task ASyncWritesTheAlertsInTheFamilysLanguage()
+    {
+        _ = HostConfig.SetLanguage(ConfigPath, "da") switch
+        {
+            string language => language,
+            Error error => throw new AssertionException(error.Message),
+        };
+
+        _ = States(await new AppSync(ConfigPath, [new FakeConnector("KampKlar") { LoginNeeded = true }], _clock).SyncAsync(CancellationToken.None));
+
+        Assert.That(OpenBlocks().Select(block => (block.Title, block.Text)),
+            Is.EqualTo(new[] { ("KampKlar skal logges ind", "Log ind på familiens computer.") }));
+    }
+
     private Block[] OpenBlocks()
     {
         using BlockStore store = BlockStore.Open(Path.Combine(_folder, "family.db")) switch

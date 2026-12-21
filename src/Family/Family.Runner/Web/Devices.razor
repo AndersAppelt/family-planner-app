@@ -1,12 +1,14 @@
+@using System.Globalization
 @using Family.Core
 @using Family.Host
 @using QRCoder
 @inject DevicePairing Pairing
 @inject FamilyMembers Family
 @inject HostNetwork Network
+@inject IStringLocalizer<Devices> Text
 
 <section aria-labelledby="devices-heading">
-    <h2 id="devices-heading">Devices</h2>
+    <h2 id="devices-heading">@Text["Heading"]</h2>
     <div class="card">
         @if (_code is PairingCode pairingCode)
         {
@@ -14,23 +16,23 @@
             @if (Network.On && HostNetwork.Addresses().FirstOrDefault() is string address)
             {
                 string link = HostNetwork.PairingLink(address, pairingCode.Code);
-                <div class="qr" role="img" aria-label="QR code of the pairing link">@((MarkupString)QrCode(link))</div>
-                <p class="note">Scan it with the tablet's or phone's camera, or open <span class="link">@link</span>.</p>
+                <div class="qr" role="img" aria-label="@Text["QrLabel"]">@((MarkupString)QrCode(link))</div>
+                <p class="note">@Text["ScanIt"] <span class="link">@link</span>.</p>
             }
             else
             {
-                <p class="note">Turn on the home network above, so other devices can reach this computer. A QR code to scan then shows here.</p>
+                <p class="note">@Text["TurnOnNetwork"]</p>
             }
-            <div class="code" aria-label="Pairing code">@pairingCode.Code[..3] @pairingCode.Code[3..]</div>
-            <p class="note">On the tablet or phone, open FamilyPlanner and enter this code. It works once, until @pairingCode.ExpiresAt.ToLocalTime().ToString("HH:mm"), and pairs @Whose(pairingCode).</p>
+            <div class="code" aria-label="@Text["CodeLabel"]">@pairingCode.Code[..3] @pairingCode.Code[3..]</div>
+            <p class="note">@Text["EnterCode", pairingCode.ExpiresAt.ToLocalTime().ToString("HH:mm", CultureInfo.CurrentCulture), Whose(pairingCode)]</p>
         }
         <div class="footer">
-            <div class="status" role="status">@(_error ?? (_devices.Length == 0 ? "No devices are paired." : $"{_devices.Length} paired."))</div>
-            <label for="new-owner" class="note">Pair a device for</label>
+            <div class="status" role="status">@(_error ?? (_devices.Length == 0 ? Text["NonePaired"] : Text["SomePaired", _devices.Length]))</div>
+            <label for="new-owner" class="note">@Text["PairFor"]</label>
             <select id="new-owner" @bind="_newOwner">
                 <OwnerOptions Members="_members" />
             </select>
-            <button type="button" class="secondary" @onclick="NewCode">@(_code is null ? "Show a pairing code" : "New code")</button>
+            <button type="button" class="secondary" @onclick="NewCode">@Text[_code is null ? "ShowCode" : "NewCode"]</button>
         </div>
         @if (_devices.Length > 0)
         {
@@ -40,19 +42,19 @@
                     <li>
                         <div>
                             <div class="name">@device.Name</div>
-                            <div class="note">Paired @device.PairedAt.ToLocalTime().ToString("d MMM yyyy HH:mm")</div>
+                            <div class="note">@Text["PairedAt", device.PairedAt.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.CurrentCulture)]</div>
                         </div>
-                        <select value="@OwnerOf(device)" aria-label="@($"Whom {device.Name} belongs to")" @onchange="change => ChangeOwner(device, change)">
+                        <select value="@OwnerOf(device)" aria-label="@Text["BelongsTo", device.Name]" @onchange="change => ChangeOwner(device, change)">
                             <OwnerOptions Members="_members" />
                         </select>
                         <span class="note">@Access(device)</span>
-                        <button type="button" class="secondary" aria-label="@($"Remove {device.Name}")" @onclick="() => Remove(device)">Remove</button>
+                        <button type="button" class="secondary" aria-label="@Text["RemoveDevice", device.Name]" @onclick="() => Remove(device)">@Text["Remove"]</button>
                     </li>
                 }
             </ul>
         }
     </div>
-    <p class="note">A paired device opens the companion, the family's app for tablets and phones: a parent's gets the assistant, a child's gets the assistant with only the tools that read. The connections stay on this computer. Remove a device you no longer use.</p>
+    <p class="note">@Text["About"]</p>
 </section>
 
 @code {
@@ -123,9 +125,9 @@
 
     private string Access(PairedDevice device) => (device.MemberId is string memberId ? RoleOf(memberId) : device.Role) switch
     {
-        DeviceRole.Parent => "Parent's access",
-        DeviceRole.Child => "Child's access",
-        null => "No access: its member is gone",
+        DeviceRole.Parent => Text["ParentAccess"],
+        DeviceRole.Child => Text["ChildAccess"],
+        null => Text["NoAccess"],
         _ => throw new ArgumentOutOfRangeException(nameof(device), device.Role, "Unknown device role."),
     };
 
@@ -139,9 +141,9 @@
 
     private string Whose(PairingCode code) => code switch
     {
-        { MemberId: string memberId } => $"a device for {_members.FirstOrDefault(member => member.Id == memberId)?.Name ?? "a member who is gone"}",
-        { Role: DeviceRole.Parent } => "a shared device with a parent's access",
-        _ => "a shared device with a child's access",
+        { MemberId: string memberId } => Text["ForMember", _members.FirstOrDefault(member => member.Id == memberId)?.Name ?? Text["MemberGone"]],
+        { Role: DeviceRole.Parent } => Text["SharedParent"],
+        _ => Text["SharedChild"],
     };
 
     private void Remove(PairedDevice device) => Show(Pairing.Remove(device.Id));

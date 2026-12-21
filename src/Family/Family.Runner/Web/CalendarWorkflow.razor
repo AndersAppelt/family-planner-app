@@ -1,0 +1,54 @@
+@using Family.Core
+@using Family.Host
+@inject AppSync Sync
+@inject IStringLocalizer<CalendarWorkflow> Text
+@* The calendar workflow's autonomy (docs/features/workflow-calendar-act.md): on, it adds missing KampKlar activities
+   to the assistant's calendar, moves changed ones and removes those a child no longer
+   goes to, itself after each sync; off, it leaves a card on Today for a parent to approve. *@
+
+<section aria-labelledby="calendar-workflow-heading">
+    <h2 id="calendar-workflow-heading">@Text["Heading"]</h2>
+    <div class="card">
+        <div class="footer">
+            <div>
+                <div class="name">@Text["Acts"]</div>
+                <div class="note">@Text["ActsNote", KampKlarMissingFromCalendar.Limit]</div>
+            </div>
+            <button type="button" class="switch" aria-pressed="@(_acts ? "true" : "false")" aria-label="@Text["ActsLabel"]"
+                    disabled="@(!_read)" @onclick="Toggle">
+                <span class="track"><span class="knob"></span></span>
+            </button>
+        </div>
+        @if (_error is not null)
+        {
+            <div class="status problem" role="alert">@_error</div>
+        }
+    </div>
+</section>
+
+@code {
+    private bool _acts;
+
+    // False when config.json couldn't be read, so the switch doesn't offer to write over it.
+    private bool _read;
+
+    private string? _error;
+
+    protected override void OnInitialized() => Show(HostConfig.Acts(Sync.ConfigPath, KampKlarMissingFromCalendar.Workflow));
+
+    private void Show(Result<bool> read) =>
+        (_acts, _read, _error) = read switch
+        {
+            bool acts => (acts, true, null),
+            Error error => (false, false, error.Message),
+        };
+
+    private void Toggle() => Saved(HostConfig.SetActs(Sync.ConfigPath, KampKlarMissingFromCalendar.Workflow, !_acts));
+
+    private void Saved(Result<bool> saved) =>
+        (_acts, _error) = saved switch
+        {
+            bool acts => (acts, null),
+            Error error => (_acts, error.Message),
+        };
+}

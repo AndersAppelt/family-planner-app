@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Heading" xml:space="preserve">
+    <value>Assistant</value>
+  </data>
+  <data name="IntroParent" xml:space="preserve">
+    <value>Ask about Aula, KampKlar and your calendars.</value>
+  </data>
+  <data name="IntroChild" xml:space="preserve">
+    <value>Ask about school, football and the week.</value>
+  </data>
+  <data name="NewChat" xml:space="preserve">
+    <value>New chat</value>
+  </data>
+  <data name="Unreachable" xml:space="preserve">
+    <value>The assistant can’t answer right now: the family computer can’t reach its model. Check Model in FamilyPlanner on the family computer.</value>
+  </data>
+  <data name="TryAgain" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>Ask about the week, a message from school or the next match. Answers come from the data synced on the family computer.</value>
+  </data>
+  <data name="ExampleWeek" xml:space="preserve">
+    <value>What’s on this week?</value>
+  </data>
+  <data name="ExampleTrip" xml:space="preserve">
+    <value>What did the school write about the trip?</value>
+  </data>
+  <data name="ExampleMatch" xml:space="preserve">
+    <value>When is the next match?</value>
+  </data>
+  <data name="Conversation" xml:space="preserve">
+    <value>Conversation</value>
+  </data>
+  <data name="Thinking" xml:space="preserve">
+    <value>Thinking…</value>
+  </data>
+  <data name="Allow" xml:space="preserve">
+    <value>Allow {0}?</value>
+  </data>
+  <data name="NothingUntilYes" xml:space="preserve">
+    <value>Nothing is done until you say yes.</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Yes, do it</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="AskLabel" xml:space="preserve">
+    <value>Ask the assistant</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="ReadOnly" xml:space="preserve">
+    <value>On this device the assistant can look things up, but not sign up or change calendars.</value>
+  </data>
+  <data name="Unavailable" xml:space="preserve">
+    <value>The assistant is unavailable</value>
+  </data>
+  <data name="AskPlaceholder" xml:space="preserve">
+    <value>Ask about Aula, KampKlar and your calendars</value>
+  </data>
+  <data name="NoModel" xml:space="preserve">
+    <value>No model is picked.</value>
+  </data>
+  <data name="ModelNotListed" xml:space="preserve">
+    <value>{0} doesn't list the model {1}.</value>
+  </data>
+  <data name="SaidYes" xml:space="preserve">
+    <value>You said yes.</value>
+  </data>
+  <data name="SaidNo" xml:space="preserve">
+    <value>You said no. Nothing was sent.</value>
+  </data>
+</root>

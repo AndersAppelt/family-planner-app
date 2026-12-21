@@ -4,7 +4,7 @@ using Microsoft.Data.Sqlite;
 
 namespace Family.Host.Tests;
 
-[TestFixture]
+[TestFixture, SetCulture("en"), SetUICulture("en")]
 public sealed class KampKlarNeedsAnswerTests
 {
     private static readonly ConnectorStatus[] Ready = [new("KampKlar", ConnectorState.Ready, "Synced.")];
@@ -24,6 +24,18 @@ public sealed class KampKlarNeedsAnswerTests
                 new BlockAction("Sign up", "kampklar_sign_up", "{\"activityId\":42}"),
                 new BlockAction("Sign off", "kampklar_sign_off", "{\"activityId\":42,\"comment\":\"\"}"),
             }));
+        });
+    }
+
+    [Test, SetCulture("da"), SetUICulture("da")]
+    public void TheProposalIsWrittenInTheFamilysLanguage()
+    {
+        Block block = KampKlarNeedsAnswer.From(Ready, [Activity()]).Single();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(block.Text, Is.EqualTo("Alex har ikke svaret endnu. Mødetid 16:45, Pitch 2."));
+            Assert.That(block.Actions!.Select(action => action.Label), Is.EqualTo(new[] { "Tilmeld", "Frameld" }));
         });
     }
 

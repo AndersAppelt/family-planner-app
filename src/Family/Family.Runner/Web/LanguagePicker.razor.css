@@ -1,0 +1,72 @@
+/* The section and card match HomeNetwork.razor.css, the select Devices.razor.css. */
+section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+h2 {
+    margin: 0;
+    font-size: 20px;
+    line-height: 26px;
+    font-weight: 700;
+}
+
+.card {
+    background: #FFFFFF;
+    border: 1px solid #E4E2DC;
+    border-radius: 14px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.footer > div {
+    flex: 1 1 260px;
+}
+
+.name {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.note {
+    margin: 0;
+    font-size: 13px;
+    line-height: 20px;
+    color: #6B6A65;
+}
+
+.status {
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.status.problem {
+    color: #8A4510;
+}
+
+select {
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid #D6D3CB;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #1C1C1A;
+    font: inherit;
+    font-size: 14px;
+}
+
+select:focus-visible {
+    outline: 2px solid #2F5D8A;
+    outline-offset: 2px;
+}

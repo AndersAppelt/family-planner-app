@@ -3,12 +3,13 @@
 @using Family.Host
 @implements IDisposable
 @inject AppSync Sync
+@inject IStringLocalizer<Today> Text
 @* The companion's Today list (docs/features/workflows-mvp.md): the workflows' open blocks, soonest first. Live, so it
    follows each sync, which writes the blocks before it tells the pages. Proposals and receipts get their buttons only
    on a device that may change things (a parent's); approving runs the proposal's tool call (BlockActions). *@
 
 <section class="today" aria-labelledby="today-heading">
-    <h2 id="today-heading">Today</h2>
+    <h2 id="today-heading">@Text["Heading"]</h2>
     @if (_actionProblem is string actionProblem)
     {
         <p class="problem" role="alert">@actionProblem</p>
@@ -19,7 +20,7 @@
     }
     else if (_blocks.Length == 0)
     {
-        <p class="empty">Nothing needs you right now.</p>
+        <p class="empty">@Text["NothingNeedsYou"]</p>
     }
     else
     {
@@ -40,7 +41,7 @@
                             {
                                 <button type="button" class="act" disabled="@_running" @onclick="() => ApproveAsync(block, action)">@action.Label</button>
                             }
-                            <button type="button" class="dismiss" disabled="@_running" @onclick="() => Dismiss(block)">Dismiss</button>
+                            <button type="button" class="dismiss" disabled="@_running" @onclick="() => Dismiss(block)">@Text["Dismiss"]</button>
                         </div>
                     }
                 </li>
@@ -82,11 +83,14 @@
             StateHasChanged();
         });
 
-    /// <summary>When a block matters, in Danish time, such as "Fri 18 Dec, 17:00"; the date alone when it has no time.</summary>
+    /// <summary>
+    /// When a block matters, in Danish time and the screens' language, such as "Fri 18 Dec, 17:00"; the date alone when
+    /// it has no time.
+    /// </summary>
     internal static string When(DateTimeOffset at)
     {
         DateTimeOffset local = TimeZoneInfo.ConvertTime(at, DanishTime);
-        string date = local.ToString("ddd d MMM", CultureInfo.InvariantCulture);
+        string date = local.ToString("ddd d MMM", CultureInfo.CurrentCulture);
         // KampKlarNeedsAnswer writes midnight for an activity without a start time.
         return local.TimeOfDay == TimeSpan.Zero ? date : $"{date}, {local:HH:mm}";
     }

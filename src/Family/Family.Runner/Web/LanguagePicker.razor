@@ -1,0 +1,63 @@
+@using Family.Core
+@using Family.Host
+@inject AppSync Sync
+@inject NavigationManager Navigation
+@inject IStringLocalizer<LanguagePicker> Text
+
+<section aria-labelledby="language-heading">
+    <h2 id="language-heading">@Text["Heading"]</h2>
+    <div class="card">
+        <div class="footer">
+            <div>
+                <div class="name">@Text["Screens"]</div>
+                <div class="note">@Text["Note"]</div>
+            </div>
+            <select value="@_language" aria-label="@Text["Heading"]" @onchange="Change">
+                @foreach (string language in HostConfig.Languages)
+                {
+                    <option value="@language">@Name(language)</option>
+                }
+            </select>
+        </div>
+        @if (_error is not null)
+        {
+            <div class="status problem" role="alert">@_error</div>
+        }
+    </div>
+</section>
+
+@code {
+    private string _language = HostConfig.Languages[0];
+
+    private string? _error;
+
+    protected override void OnInitialized() =>
+        _error = HostConfig.Language(Sync.ConfigPath) switch
+        {
+            string language => Show(language),
+            Error error => error.Message,
+        };
+
+    private string? Show(string language)
+    {
+        _language = language;
+        return null;
+    }
+
+    // Each language in its own words, so a family that can't read the other one still finds theirs.
+    private static string Name(string language) => language == "da" ? "Dansk" : "English";
+
+    private void Change(ChangeEventArgs change) =>
+        _error = HostConfig.SetLanguage(Sync.ConfigPath, change.Value?.ToString() ?? "") switch
+        {
+            string => Reload(),
+            Error error => error.Message,
+        };
+
+    // A page's connection keeps the culture it opened with, so this one opens again in the new language.
+    private string? Reload()
+    {
+        Navigation.NavigateTo(Navigation.Uri, forceLoad: true);
+        return null;
+    }
+}

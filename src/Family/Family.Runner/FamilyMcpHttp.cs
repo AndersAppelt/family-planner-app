@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
@@ -134,12 +135,15 @@ internal static class FamilyMcpHttp
         _ = builder.Services.AddMcpServer().WithHttpTransport().WithFamilyTools(dataFolder) // returns the builder
             .WithRequestFilters(LeaveOutSignInTools);
         _ = builder.Services.AddRazorComponents().AddInteractiveServerComponents(); // returns the builder
+        // The screens' texts, from the .resx files next to them in the request's language (docs/features/ui-translations.md).
+        _ = builder.Services.AddLocalization(); // returns the services
         // The pages' open connections would hold a restart for the default 30 seconds; nothing here needs to finish first.
         _ = builder.Services.Configure<HostOptions>(options => options.ShutdownTimeout = TimeSpan.FromSeconds(2)); // returns the services
         _ = builder.Services.AddFamilyAuthentication(); // returns the authentication builder
         _ = builder.Services.AddAuthorizationBuilder().AddFamilyPermissions(); // returns the authorization builder
         // One sync for the host, run on its own schedule and shared with every open page.
-        _ = builder.Services.AddSingleton(new AppSync(Path.Combine(dataFolder, HostConfig.FileName), FamilyConnectors.All(dataFolder), TimeProvider.System)) // returns the services
+        _ = builder.Services.AddSingleton(new AppSync(Path.Combine(dataFolder, HostConfig.FileName), FamilyConnectors.All(dataFolder), TimeProvider.System,
+            new Uri(OwnMcpEndpoint))) // returns the services
             .AddHostedService<HostSync>();
         _ = builder.Services.AddSingleton(pairing).AddSingleton(thisMac).AddSingleton(new McpToken(token)).AddSingleton<HostRestart>() // returns the services
             .AddSingleton(new HostNetwork(Path.Combine(dataFolder, HostConfig.FileName), address == NetworkAddress))
@@ -156,6 +160,19 @@ internal static class FamilyMcpHttp
 
             await next(context);
         });
+        // The screens in the family's language; a page's connection keeps the culture of the request that opened it.
+        // Not for the MCP server, whose tools answer the AI app the same in every language.
+        string configPath = Path.Combine(dataFolder, HostConfig.FileName);
+        _ = app.UseWhen(context => !context.Request.Path.StartsWithSegments(McpPath), web => web.Use(async (context, next) => // returns the app
+        {
+            CultureInfo culture = CultureInfo.GetCultureInfo(HostConfig.Language(configPath) switch
+            {
+                string language => language,
+                Error => HostConfig.Languages[0], // the screens show the config problem themselves; English meanwhile
+            });
+            (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture) = (culture, culture);
+            await next(context);
+        }));
         _ = app.UseAuthentication(); // returns the app
         _ = app.UseAuthorization(); // returns the app
         _ = app.UseAntiforgery(); // returns the app

@@ -37,7 +37,7 @@ public class FamilyWorkflowsTests
     // The notes correct earlier misreadings; a workflow that skips them makes the same mistake again.
     [Test]
     public void EveryWorkflow_ReadsTheFamilyNotes() =>
-        Assert.That(new[] { FamilyWorkflows.WeekOverview(), AulaWorkflows.Calendar(), KampKlarWorkflows.Calendar() },
+        Assert.That(new[] { FamilyWorkflows.WeekOverview(), AulaWorkflows.Calendar() },
             Has.All.Contain("`family_list_notes`"));
 
     // The week overview only reads; a write tool in its text would let it change the family's data.

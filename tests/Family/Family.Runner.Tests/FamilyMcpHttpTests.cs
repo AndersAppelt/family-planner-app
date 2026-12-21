@@ -208,7 +208,7 @@ public sealed class FamilyMcpHttpTests
         {
             Assert.That(before, Does.Contain("kampklar_list_activities"));
             Assert.That(after, Has.None.StartsWith("kampklar_").And.Contain("aula_list_posts"));
-            Assert.That(prompts, Does.Not.Contain("kampklar_calendar").And.Contain("week_overview"));
+            Assert.That(prompts, Has.None.StartsWith("kampklar_").And.Contain("week_overview"));
             Assert.That(called.IsError, Is.True);
             Assert.That(called.Content.OfType<TextContentBlock>().Single().Text, Does.Contain("turned off"));
         });

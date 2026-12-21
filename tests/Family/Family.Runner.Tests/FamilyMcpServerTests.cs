@@ -24,7 +24,7 @@ public sealed class FamilyMcpServerTests
     private static readonly Dictionary<string, Type[]> PromptsOf = new()
     {
         ["Aula"] = [typeof(AulaWorkflows)],
-        ["KampKlar"] = [typeof(KampKlarWorkflows)],
+        ["KampKlar"] = [],
         ["Outlook"] = [],
     };
 

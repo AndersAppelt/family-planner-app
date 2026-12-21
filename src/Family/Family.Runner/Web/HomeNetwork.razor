@@ -2,23 +2,24 @@
 @using Family.Host
 @inject HostNetwork Network
 @inject HostRestart Restart
+@inject IStringLocalizer<HomeNetwork> Text
 
 <section aria-labelledby="network-heading">
-    <h2 id="network-heading">Home network</h2>
+    <h2 id="network-heading">@Text["Heading"]</h2>
     <div class="card">
         <div class="footer">
             <div>
-                <div class="name">Open FamilyPlanner to the home network</div>
-                <div class="note">Paired tablets and phones open it in their browser, and AI apps on other computers reach the MCP server with its token.</div>
+                <div class="name">@Text["Open"]</div>
+                <div class="note">@Text["OpenNote"]</div>
             </div>
-            <button type="button" class="switch" aria-pressed="@(Network.On ? "true" : "false")" aria-label="Open to the home network"
+            <button type="button" class="switch" aria-pressed="@(Network.On ? "true" : "false")" aria-label="@Text["OpenLabel"]"
                     disabled="@_restarting" @onclick="ToggleAsync">
                 <span class="track"><span class="knob"></span></span>
             </button>
         </div>
         @if (_restarting)
         {
-            <div class="status" role="status">Restarting so it listens on the new addresses. This page comes back in a few seconds.</div>
+            <div class="status" role="status">@Text["Restarting"]</div>
         }
         else if (_error is not null)
         {
@@ -27,7 +28,7 @@
         else if (Network.On)
         {
             <div class="status" role="status">
-                On a paired device, open
+                @Text["OnAPairedDevice"]
                 @foreach (string address in HostNetwork.Addresses())
                 {
                     <code>@address</code>
@@ -35,7 +36,7 @@
             </div>
         }
     </div>
-    <p class="note">The home network is plain HTTP: the device cookie and the MCP token cross it unencrypted.</p>
+    <p class="note">@Text["PlainHttp"]</p>
 </section>
 
 @code {

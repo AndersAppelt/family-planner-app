@@ -72,7 +72,7 @@ public sealed class OutlookDataFolder(string path, string? builtInClientId)
 
     private void WritePrivate(string file, byte[] content)
     {
-        FileStreamOptions options = new() { Mode = FileMode.Create, Access = FileAccess.Write };
+        FileStreamOptions options = new() { Mode = FileMode.CreateNew, Access = FileAccess.Write };
         if (OperatingSystem.IsWindows())
         {
             _ = Directory.CreateDirectory(path);
@@ -83,7 +83,21 @@ public sealed class OutlookDataFolder(string path, string? builtInClientId)
             options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
         }
 
-        using FileStream stream = new(file, options);
-        stream.Write(content);
+        // The host, the MCP server and the runners save at the same time: each writes its own temporary file and
+        // replaces the file in one step, so a reader never sees half a save or two saves mixed.
+        string temporaryFile = $"{file}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            using (FileStream stream = new(temporaryFile, options))
+            {
+                stream.Write(content);
+            }
+
+            File.Move(temporaryFile, file, overwrite: true);
+        }
+        finally
+        {
+            File.Delete(temporaryFile); // left behind only when the write or the move failed
+        }
     }
 }

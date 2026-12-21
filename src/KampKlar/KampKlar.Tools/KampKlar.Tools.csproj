@@ -11,10 +11,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Workflows/*.md" LogicalName="Workflows/%(Filename)%(Extension)" />
-  </ItemGroup>
-
-  <ItemGroup>
     <InternalsVisibleTo Include="KampKlar.Tools.Tests" />
   </ItemGroup>
 

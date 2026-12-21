@@ -74,6 +74,10 @@ public sealed class OutlookSignIn
         {
             return signInRequired;
         }
+        catch (MsalClientException exception) when (exception.ErrorCode == MsalError.JsonParseError)
+        {
+            return signInRequired; // the saved token cache can't be read; signing in again writes a new one
+        }
         catch (Exception exception) when (exception is MsalException or HttpRequestException or IOException or UnauthorizedAccessException)
         {
             return new Error("outlook.token_failed", $"Could not get an Outlook token: {exception.Message}");

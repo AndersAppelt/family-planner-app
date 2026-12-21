@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Family.Core;
 
 namespace Family.Host.Tests;
@@ -203,6 +204,33 @@ public sealed class HostConfigTests
         Assert.That(Network(HostConfig.Network(ConfigPath)), Is.True);
     }
 
+    // Several builds share one data folder, so a save keeps what a newer build wrote.
+    [Test]
+    public void Saving_KeepsUnknownSectionsAndProperties()
+    {
+        File.WriteAllText(ConfigPath, """
+            { "workflows": { "a-workflow": "propose" }, "assistant": { "model": "a-model", "temperature": 0.5 },
+              "mcp": { "scopes": ["read"] }, "host": { "port": 9000 }, "ui": { "theme": "dark" } }
+            """);
+
+        _ = Names(HostConfig.SetEnabled(ConfigPath, Connectors, "Aula", false));
+        _ = Settings(HostConfig.SetAssistant(ConfigPath, "http://localhost:1234/v1", "another-model"));
+        _ = Token(HostConfig.McpToken(ConfigPath));
+        _ = Network(HostConfig.SetNetwork(ConfigPath, true));
+        _ = Language(HostConfig.SetLanguage(ConfigPath, "da"));
+
+        using JsonDocument saved = JsonDocument.Parse(File.ReadAllText(ConfigPath));
+        JsonElement root = saved.RootElement;
+        Assert.Multiple(() =>
+        {
+            Assert.That(root.GetProperty("workflows").GetProperty("a-workflow").GetString(), Is.EqualTo("propose"));
+            Assert.That(root.GetProperty("assistant").GetProperty("temperature").GetDouble(), Is.EqualTo(0.5));
+            Assert.That(root.GetProperty("mcp").GetProperty("scopes")[0].GetString(), Is.EqualTo("read"));
+            Assert.That(root.GetProperty("host").GetProperty("port").GetInt32(), Is.EqualTo(9000));
+            Assert.That(root.GetProperty("ui").GetProperty("theme").GetString(), Is.EqualTo("dark"));
+        });
+    }
+
     [Test]
     public void McpToken_InvalidFile_IsAnErrorAndLeavesTheFile()
     {
@@ -248,6 +276,39 @@ public sealed class HostConfigTests
     }
 
     [Test]
+    public void Acts_NoSetting_IsOn() =>
+        Assert.That(Network(HostConfig.Acts(ConfigPath, "kampklar-missing-from-calendar")), Is.True);
+
+    [Test]
+    public void SetActs_IsReadBackPerWorkflow_AndKeepsTheOtherSettings()
+    {
+        _ = Network(HostConfig.SetNetwork(ConfigPath, true));
+
+        bool acts = Network(HostConfig.SetActs(ConfigPath, "kampklar-missing-from-calendar", false));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(acts, Is.False);
+            Assert.That(Network(HostConfig.Acts(ConfigPath, "kampklar-missing-from-calendar")), Is.False);
+            Assert.That(Network(HostConfig.Acts(ConfigPath, "another-workflow")), Is.True);
+            Assert.That(Network(HostConfig.Network(ConfigPath)), Is.True);
+            Assert.That(File.ReadAllText(ConfigPath), Does.Contain("\"propose\""));
+        });
+    }
+
+    [Test]
+    public void Acts_UnknownValue_IsAnError()
+    {
+        File.WriteAllText(ConfigPath, """{ "workflows": { "kampklar-missing-from-calendar": "maybe" } }""");
+
+        Assert.That(HostConfig.Acts(ConfigPath, "kampklar-missing-from-calendar") switch
+        {
+            bool acts => $"no error but {acts}",
+            Error error => error.Code,
+        }, Is.EqualTo("family.invalid_config"));
+    }
+
+    [Test]
     public void SetNetwork_InvalidFile_IsAnErrorAndLeavesTheFile()
     {
         File.WriteAllText(ConfigPath, "{ not json");
@@ -261,6 +322,43 @@ public sealed class HostConfigTests
             }, Is.EqualTo("family.invalid_config"));
             Assert.That(File.ReadAllText(ConfigPath), Is.EqualTo("{ not json"));
         });
+    }
+
+    [Test]
+    public void Language_NoFile_IsEnglish() =>
+        Assert.That(Language(HostConfig.Language(ConfigPath)), Is.EqualTo("en"));
+
+    [Test]
+    public void SetLanguage_IsReadBack_AndKeepsTheOtherSettings()
+    {
+        _ = Network(HostConfig.SetNetwork(ConfigPath, true));
+
+        string language = Language(HostConfig.SetLanguage(ConfigPath, "da"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(language, Is.EqualTo("da"));
+            Assert.That(Language(HostConfig.Language(ConfigPath)), Is.EqualTo("da"));
+            Assert.That(Network(HostConfig.Network(ConfigPath)), Is.True);
+        });
+    }
+
+    [Test]
+    public void SetLanguage_UnknownLanguage_IsAnErrorAndWritesNothing()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(LanguageError(HostConfig.SetLanguage(ConfigPath, "sv")), Does.StartWith("family.unknown_language: "));
+            Assert.That(File.Exists(ConfigPath), Is.False);
+        });
+    }
+
+    [Test]
+    public void Language_UnknownInTheFile_IsAnError()
+    {
+        File.WriteAllText(ConfigPath, """{ "ui": { "language": "sv" } }""");
+
+        Assert.That(LanguageError(HostConfig.Language(ConfigPath)), Does.StartWith("family.invalid_config: "));
     }
 
     [Test]
@@ -291,6 +389,18 @@ public sealed class HostConfigTests
     {
         bool network => network,
         Error error => throw new AssertionException($"{error.Code}: {error.Message}"),
+    };
+
+    private static string Language(Result<string> result) => result switch
+    {
+        string language => language,
+        Error error => throw new AssertionException($"{error.Code}: {error.Message}"),
+    };
+
+    private static string LanguageError(Result<string> result) => result switch
+    {
+        string language => $"no error but {language}",
+        Error error => $"{error.Code}: {error.Message}",
     };
 
     private static string Token(Result<string> result) => result switch

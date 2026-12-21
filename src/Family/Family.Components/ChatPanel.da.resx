@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Heading" xml:space="preserve">
+    <value>Assistent</value>
+  </data>
+  <data name="IntroParent" xml:space="preserve">
+    <value>Spørg om Aula, KampKlar og jeres kalendere.</value>
+  </data>
+  <data name="IntroChild" xml:space="preserve">
+    <value>Spørg om skolen, fodbold og ugen.</value>
+  </data>
+  <data name="NewChat" xml:space="preserve">
+    <value>Ny samtale</value>
+  </data>
+  <data name="Unreachable" xml:space="preserve">
+    <value>Assistenten kan ikke svare lige nu: familiens computer kan ikke nå sin model. Tjek Model i FamilyPlanner på familiens computer.</value>
+  </data>
+  <data name="TryAgain" xml:space="preserve">
+    <value>Prøv igen</value>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>Spørg om ugen, en besked fra skolen eller den næste kamp. Svarene kommer fra de data, der er synkroniseret på familiens computer.</value>
+  </data>
+  <data name="ExampleWeek" xml:space="preserve">
+    <value>Hvad sker der i denne uge?</value>
+  </data>
+  <data name="ExampleTrip" xml:space="preserve">
+    <value>Hvad skrev skolen om turen?</value>
+  </data>
+  <data name="ExampleMatch" xml:space="preserve">
+    <value>Hvornår er den næste kamp?</value>
+  </data>
+  <data name="Conversation" xml:space="preserve">
+    <value>Samtale</value>
+  </data>
+  <data name="Thinking" xml:space="preserve">
+    <value>Tænker…</value>
+  </data>
+  <data name="Allow" xml:space="preserve">
+    <value>Tillad {0}?</value>
+  </data>
+  <data name="NothingUntilYes" xml:space="preserve">
+    <value>Intet sker, før du siger ja.</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Ja, gør det</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Nej</value>
+  </data>
+  <data name="AskLabel" xml:space="preserve">
+    <value>Spørg assistenten</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="ReadOnly" xml:space="preserve">
+    <value>På denne enhed kan assistenten slå ting op, men ikke tilmelde eller ændre kalendere.</value>
+  </data>
+  <data name="Unavailable" xml:space="preserve">
+    <value>Assistenten er ikke tilgængelig</value>
+  </data>
+  <data name="AskPlaceholder" xml:space="preserve">
+    <value>Spørg om Aula, KampKlar og jeres kalendere</value>
+  </data>
+  <data name="NoModel" xml:space="preserve">
+    <value>Der er ikke valgt en model.</value>
+  </data>
+  <data name="ModelNotListed" xml:space="preserve">
+    <value>{0} har ikke modellen {1}.</value>
+  </data>
+  <data name="SaidYes" xml:space="preserve">
+    <value>Du sagde ja.</value>
+  </data>
+  <data name="SaidNo" xml:space="preserve">
+    <value>Du sagde nej. Intet blev sendt.</value>
+  </data>
+</root>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Heading" xml:space="preserve">
+    <value>Home network</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Open FamilyPlanner to the home network</value>
+  </data>
+  <data name="OpenNote" xml:space="preserve">
+    <value>Paired tablets and phones open it in their browser, and AI apps on other computers reach the MCP server with its token.</value>
+  </data>
+  <data name="OpenLabel" xml:space="preserve">
+    <value>Open to the home network</value>
+  </data>
+  <data name="Restarting" xml:space="preserve">
+    <value>Restarting so it listens on the new addresses. This page comes back in a few seconds.</value>
+  </data>
+  <data name="OnAPairedDevice" xml:space="preserve">
+    <value>On a paired device, open</value>
+  </data>
+  <data name="PlainHttp" xml:space="preserve">
+    <value>The home network is plain HTTP: the device cookie and the MCP token cross it unencrypted.</value>
+  </data>
+</root>

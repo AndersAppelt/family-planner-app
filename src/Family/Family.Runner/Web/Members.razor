@@ -4,6 +4,7 @@
 @inject DevicePairing Pairing
 @inject MemberLinks Links
 @inject AppSync Sync
+@inject IStringLocalizer<Members> Text
 @* The family's members on the family computer (docs/designs/family-app/Members.dc.html,
    docs/features/family-members.md). Each change is saved as soon as a field is left. Their links to the people in the
    family's apps are suggested and confirmed here (docs/features/member-links.md). Pictures come in a later step.
@@ -11,12 +12,12 @@
 
 <div class="heading">
     <div class="intro">
-        <h1>Family members</h1>
-        <p>The people in the family. Calendars, and later todos, are made for each member.</p>
+        <h1>@Text["Heading"]</h1>
+        <p>@Text["Intro"]</p>
     </div>
     <button type="button" class="primary" @onclick="Add">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
-        Add member
+        @Text["Add"]
     </button>
 </div>
 
@@ -29,18 +30,18 @@
 {
     <div class="banner" role="status">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>
-        <span>@(Suggestions.Length == 1 ? "1 link suggested from the synced data is" : $"{Suggestions.Length} links suggested from the synced data are") waiting for you to confirm.</span>
+        <span>@(Suggestions.Length == 1 ? Text["OneSuggestion"] : Text["SomeSuggestions", Suggestions.Length])</span>
     </div>
 }
 
 @if (_members.Length == 0)
 {
-    <p class="empty">No members yet. Add the first one.</p>
+    <p class="empty">@Text["Empty"]</p>
 }
 else
 {
     <div class="panes">
-        <section class="list" aria-label="Members">
+        <section class="list" aria-label="@Text["MembersLabel"]">
             @foreach (FamilyMember member in _members)
             {
                 <button type="button" aria-pressed="@Pressed(member.Id == Selected?.Id)" @onclick="() => _selectedId = member.Id">
@@ -57,7 +58,7 @@ else
         @if (Selected is FamilyMember current)
         {
             @* Keyed, so switching member starts the fields afresh instead of keeping what was typed. *@
-            <section class="member" aria-label="Member" @key="current.Id">
+            <section class="member" aria-label="@Text["MemberLabel"]" @key="current.Id">
                 <div class="top">
                     <span class="avatar large" aria-hidden="true" style="background: @current.Colour">@Initial(current)</span>
                     <div class="title">@current.Name</div>
@@ -65,57 +66,57 @@ else
 
                 <div class="fields">
                     <div class="field">
-                        <label for="member-name">Name</label>
+                        <label for="member-name">@Text["Name"]</label>
                         <input id="member-name" value="@current.Name" @onchange="change => Save(current.Id, member => member with { Name = (string?)change.Value ?? string.Empty })" />
                     </div>
                     <div class="field">
-                        <label for="member-birthday">Birthday</label>
+                        <label for="member-birthday">@Text["Birthday"]</label>
                         <input id="member-birthday" type="date" value="@current.Birthday?.ToString("yyyy-MM-dd")" @onchange="change => Save(current.Id, member => member with { Birthday = DateOnly.TryParse((string?)change.Value, out DateOnly birthday) ? birthday : null })" />
                     </div>
                 </div>
 
                 <div class="field">
-                    <div id="role-label" class="label">In the family as</div>
+                    <div id="role-label" class="label">@Text["InFamilyAs"]</div>
                     <div class="roles" role="group" aria-labelledby="role-label">
-                        <button type="button" aria-pressed="@Pressed(current.Role == DeviceRole.Parent)" @onclick="() => Save(current.Id, member => member with { Role = DeviceRole.Parent })">Parent</button>
-                        <button type="button" aria-pressed="@Pressed(current.Role == DeviceRole.Child)" @onclick="() => Save(current.Id, member => member with { Role = DeviceRole.Child })">Child</button>
+                        <button type="button" aria-pressed="@Pressed(current.Role == DeviceRole.Parent)" @onclick="() => Save(current.Id, member => member with { Role = DeviceRole.Parent })">@Text["Parent"]</button>
+                        <button type="button" aria-pressed="@Pressed(current.Role == DeviceRole.Child)" @onclick="() => Save(current.Id, member => member with { Role = DeviceRole.Child })">@Text["Child"]</button>
                     </div>
                 </div>
 
                 <div class="field">
-                    <div id="colour-label" class="label">Colour</div>
+                    <div id="colour-label" class="label">@Text["Colour"]</div>
                     <div class="swatches" role="group" aria-labelledby="colour-label">
                         @foreach ((string colour, string label) in Palette)
                         {
-                            <button type="button" aria-pressed="@Pressed(current.Colour == colour)" aria-label="@label" @onclick="() => Save(current.Id, member => member with { Colour = colour })">
+                            <button type="button" aria-pressed="@Pressed(current.Colour == colour)" aria-label="@Text[label]" @onclick="() => Save(current.Id, member => member with { Colour = colour })">
                                 <span style="background: @colour"></span>
                             </button>
                         }
                     </div>
-                    <div class="note">Used for this member’s events in calendars and the week.</div>
+                    <div class="note">@Text["ColourNote"]</div>
                 </div>
 
                 <div class="field">
-                    <h2>In the family’s apps</h2>
+                    <h2>@Text["InApps"]</h2>
                     <div class="links">
                         @foreach (LinkRow row in Rows(current))
                         {
                             <div class="link">
                                 <div class="app">@row.App</div>
-                                <div class="value @(row.Person is null ? "none" : null)">@(row.Person?.Name ?? (row.App == "Outlook" ? "No calendar chosen" : $"Not found in {row.App}"))</div>
-                                <span class="pill @row.State.ToString().ToLowerInvariant()">@(row.State switch { LinkState.Suggested => "Suggested", LinkState.Linked => "Linked", _ => "Not linked" })</span>
+                                <div class="value @(row.Person is null ? "none" : null)">@(row.Person?.Name ?? (row.App == "Outlook" ? Text["NoCalendar"] : Text["NotFoundIn", row.App]))</div>
+                                <span class="pill @row.State.ToString().ToLowerInvariant()">@Text[row.State switch { LinkState.Suggested => "Suggested", LinkState.Linked => "Linked", _ => "NotLinked" }]</span>
                                 <div class="actions">
                                     @if (row.State == LinkState.Suggested)
                                     {
-                                        <button type="button" class="confirm" @onclick="() => Confirm(current, row, row.Person!)">Confirm</button>
+                                        <button type="button" class="confirm" @onclick="() => Confirm(current, row, row.Person!)">@Text["Confirm"]</button>
                                     }
                                     @if (_changing == row)
                                     {
-                                        <select aria-label="@($"{row.App} for {current.Name}")" @onchange="change => Choose(current, row, (string?)change.Value)">
-                                            <option selected disabled>Choose…</option>
+                                        <select aria-label="@Text["AppFor", row.App, current.Name]" @onchange="change => Choose(current, row, (string?)change.Value)">
+                                            <option selected disabled>@Text["Choose"]</option>
                                             @if (row.State == LinkState.Linked)
                                             {
-                                                <option value="">Not linked</option>
+                                                <option value="">@Text["NotLinked"]</option>
                                             }
                                             @foreach (AppPerson person in _people.GetValueOrDefault(row.App, []))
                                             {
@@ -125,7 +126,7 @@ else
                                     }
                                     else
                                     {
-                                        <button type="button" @onclick="() => _changing = row">@(row.State == LinkState.None ? "Choose…" : "Change")</button>
+                                        <button type="button" @onclick="() => _changing = row">@Text[row.State == LinkState.None ? "Choose" : "Change"]</button>
                                     }
                                 </div>
                             </div>
@@ -133,13 +134,13 @@ else
                     </div>
                     @foreach ((string app, string problem) in _peopleProblems)
                     {
-                        <div class="note">Couldn’t read the people in @app: @problem</div>
+                        <div class="note">@Text["PeopleProblem", app, problem]</div>
                     }
-                    <div class="note">Suggestions come from the names in the synced data. Nothing is linked until you confirm it.</div>
+                    <div class="note">@Text["SuggestionsNote"]</div>
                 </div>
 
                 <div class="remove">
-                    <button type="button" class="danger" @onclick="() => Remove(current)">Remove @current.Name from the family</button>
+                    <button type="button" class="danger" @onclick="() => Remove(current)">@Text["Remove", current.Name]</button>
                 </div>
             </section>
         }
@@ -147,7 +148,7 @@ else
 }
 
 @code {
-    // The design's palette (Members.dc.html); a new member gets the first colour nobody has yet.
+    // The design's palette (Members.dc.html), each with the key of its name; a new member gets the first colour nobody has yet.
     private static readonly (string Colour, string Label)[] Palette =
     [
         ("#2F5D8A", "Blue"),
@@ -239,9 +240,9 @@ else
         string[] linked = [.. _links.Where(link => link.MemberId == member.Id).Select(link => link.App).Distinct()];
         return suggested switch
         {
-            1 => "1 link to confirm",
-            > 1 => $"{suggested} links to confirm",
-            _ => linked.Length > 0 ? $"Linked: {string.Join(" · ", linked)}" : "Not linked yet",
+            1 => Text["OneToConfirm"],
+            > 1 => Text["SomeToConfirm", suggested],
+            _ => linked.Length > 0 ? Text["LinkedTo", string.Join(" · ", linked)] : Text["NotLinkedYet"],
         };
     }
 
@@ -276,7 +277,7 @@ else
     private void Add()
     {
         string colour = Palette.Select(swatch => swatch.Colour).FirstOrDefault(colour => _members.All(member => member.Colour != colour)) ?? Palette[0].Colour;
-        switch (Family.Add("New member", null, DeviceRole.Child, colour))
+        switch (Family.Add(Text["NewMember"], null, DeviceRole.Child, colour))
         {
             case FamilyMember member:
                 _selectedId = member.Id;
@@ -328,15 +329,15 @@ else
 
     private static string Initial(FamilyMember member) => member.Name[..1].ToUpperInvariant();
 
-    private static string Summary(FamilyMember member)
+    private string Summary(FamilyMember member)
     {
         string role = member.Role switch
         {
-            DeviceRole.Parent => "Parent",
-            DeviceRole.Child => "Child",
+            DeviceRole.Parent => Text["Parent"],
+            DeviceRole.Child => Text["Child"],
             _ => throw new ArgumentOutOfRangeException(nameof(member), member.Role, "Unknown role."),
         };
-        return member.Birthday is DateOnly birthday ? $"{role} · {Age(birthday)} years" : role;
+        return member.Birthday is DateOnly birthday ? Text["Years", role, Age(birthday)] : role;
     }
 
     private static int Age(DateOnly birthday)

@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Heading" xml:space="preserve">
+    <value>Familiemedlemmer</value>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>Personerne i familien. Kalendere, og senere opgaver, laves til hvert medlem.</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Tilføj medlem</value>
+  </data>
+  <data name="NewMember" xml:space="preserve">
+    <value>Nyt medlem</value>
+  </data>
+  <data name="OneSuggestion" xml:space="preserve">
+    <value>1 foreslået kobling fra de synkroniserede data venter på, at du bekræfter den.</value>
+  </data>
+  <data name="SomeSuggestions" xml:space="preserve">
+    <value>{0} foreslåede koblinger fra de synkroniserede data venter på, at du bekræfter dem.</value>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>Ingen medlemmer endnu. Tilføj det første.</value>
+  </data>
+  <data name="MembersLabel" xml:space="preserve">
+    <value>Medlemmer</value>
+  </data>
+  <data name="MemberLabel" xml:space="preserve">
+    <value>Medlem</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Navn</value>
+  </data>
+  <data name="Birthday" xml:space="preserve">
+    <value>Fødselsdag</value>
+  </data>
+  <data name="InFamilyAs" xml:space="preserve">
+    <value>I familien som</value>
+  </data>
+  <data name="Parent" xml:space="preserve">
+    <value>Forælder</value>
+  </data>
+  <data name="Child" xml:space="preserve">
+    <value>Barn</value>
+  </data>
+  <data name="Colour" xml:space="preserve">
+    <value>Farve</value>
+  </data>
+  <data name="Blue" xml:space="preserve">
+    <value>Blå</value>
+  </data>
+  <data name="Green" xml:space="preserve">
+    <value>Grøn</value>
+  </data>
+  <data name="Purple" xml:space="preserve">
+    <value>Lilla</value>
+  </data>
+  <data name="Orange" xml:space="preserve">
+    <value>Orange</value>
+  </data>
+  <data name="Red" xml:space="preserve">
+    <value>Rød</value>
+  </data>
+  <data name="Teal" xml:space="preserve">
+    <value>Blågrøn</value>
+  </data>
+  <data name="ColourNote" xml:space="preserve">
+    <value>Bruges til medlemmets begivenheder i kalendere og ugen.</value>
+  </data>
+  <data name="InApps" xml:space="preserve">
+    <value>I familiens apps</value>
+  </data>
+  <data name="NoCalendar" xml:space="preserve">
+    <value>Ingen kalender valgt</value>
+  </data>
+  <data name="NotFoundIn" xml:space="preserve">
+    <value>Ikke fundet i {0}</value>
+  </data>
+  <data name="Suggested" xml:space="preserve">
+    <value>Foreslået</value>
+  </data>
+  <data name="Linked" xml:space="preserve">
+    <value>Koblet</value>
+  </data>
+  <data name="NotLinked" xml:space="preserve">
+    <value>Ikke koblet</value>
+  </data>
+  <data name="Confirm" xml:space="preserve">
+    <value>Bekræft</value>
+  </data>
+  <data name="AppFor" xml:space="preserve">
+    <value>{0} til {1}</value>
+  </data>
+  <data name="Choose" xml:space="preserve">
+    <value>Vælg…</value>
+  </data>
+  <data name="Change" xml:space="preserve">
+    <value>Skift</value>
+  </data>
+  <data name="PeopleProblem" xml:space="preserve">
+    <value>Kunne ikke læse personerne i {0}: {1}</value>
+  </data>
+  <data name="SuggestionsNote" xml:space="preserve">
+    <value>Forslagene kommer fra navnene i de synkroniserede data. Intet kobles, før du bekræfter det.</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Fjern {0} fra familien</value>
+  </data>
+  <data name="OneToConfirm" xml:space="preserve">
+    <value>1 kobling at bekræfte</value>
+  </data>
+  <data name="SomeToConfirm" xml:space="preserve">
+    <value>{0} koblinger at bekræfte</value>
+  </data>
+  <data name="LinkedTo" xml:space="preserve">
+    <value>Koblet: {0}</value>
+  </data>
+  <data name="NotLinkedYet" xml:space="preserve">
+    <value>Ikke koblet endnu</value>
+  </data>
+  <data name="Years" xml:space="preserve">
+    <value>{0} · {1} år</value>
+  </data>
+</root>

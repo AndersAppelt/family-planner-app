@@ -1,13 +1,15 @@
+@using System.Globalization
+@inject IStringLocalizer<Connections> Text
 @* The design: docs/designs/family-app/Main.dc.html. The admin system's header and nav are the host's. *@
 <div class="heading">
     <div class="intro">
-        <h1>Connections</h1>
-        <p>Turn on the apps your family uses. Sign in when it suits you: the app never opens a sign-in window by itself.</p>
+        <h1>@Text["Heading"]</h1>
+        <p>@Text["Intro"]</p>
     </div>
     <div class="sync">
         <div class="sync-label" role="status">@SyncLabel()</div>
         <button type="button" class="secondary" disabled="@Sync.IsSyncing" @onclick="SyncNowAsync">
-            @(Sync.IsSyncing ? "Syncing" : "Sync now")
+            @Text[Sync.IsSyncing ? "Syncing" : "SyncNow"]
         </button>
     </div>
 </div>
@@ -19,11 +21,11 @@
 
 @if (_states is null && _error is null)
 {
-    <p class="note">Checking the connections…</p>
+    <p class="note">@Text["Checking"]</p>
 }
 else if (_states is not null)
 {
-    <section aria-label="Connectors">
+    <section aria-label="@Text["Connectors"]">
         @foreach (ConnectorStatus status in _states)
         {
             bool signingIn = _signingIn == status.Name;
@@ -35,11 +37,11 @@ else if (_states is not null)
                         <span class="connector">@status.Name</span>
                         @if (signingIn)
                         {
-                            <span class="pill signingin">Signing in</span>
+                            <span class="pill signingin">@Text["SigningIn"]</span>
                         }
                         else if (syncing)
                         {
-                            <span class="pill syncing">Syncing</span>
+                            <span class="pill syncing">@Text["Syncing"]</span>
                         }
                         else
                         {
@@ -52,14 +54,14 @@ else if (_states is not null)
                 <div class="actions">
                     @if (signingIn)
                     {
-                        <button type="button" class="secondary" @onclick="() => _cancel?.Cancel()">Cancel</button>
+                        <button type="button" class="secondary" @onclick="() => _cancel?.Cancel()">@Text["Cancel"]</button>
                     }
                     else if (status.State == ConnectorState.NeedsSignIn)
                     {
-                        <button type="button" class="primary" disabled="@_busy" @onclick="() => SignInAsync(status)">Sign in</button>
+                        <button type="button" class="primary" disabled="@_busy" @onclick="() => SignInAsync(status)">@Text["SignIn"]</button>
                     }
                     <button type="button" class="switch" aria-pressed="@(status.State == ConnectorState.Off ? "false" : "true")"
-                            aria-label="@($"{status.Name} on")" disabled="@_busy" @onclick="() => ToggleAsync(status)">
+                            aria-label="@Text["SwitchLabel", status.Name]" disabled="@_busy" @onclick="() => ToggleAsync(status)">
                         <span class="track"><span class="knob"></span></span>
                     </button>
                 </div>
@@ -72,7 +74,7 @@ else if (_states is not null)
     </section>
 }
 
-<p class="note">Everything stays on this computer, in ~/.family-planner. FamilyPlanner syncs every 30 minutes while it runs.</p>
+<p class="note">@Text["Footer"]</p>
 
 @implements IDisposable
 
@@ -165,7 +167,7 @@ else if (_states is not null)
         {
             string => SyncNowAsync(), // fetch its data now rather than in up to 30 minutes
             Error { Code: "family.login_cancelled" } => Task.CompletedTask,
-            Error error => ShowErrorAsync(new Error(error.Code, $"Signing in to {status.Name} failed: {error.Message}")),
+            Error error => ShowErrorAsync(new Error(error.Code, Text["SignInFailed", status.Name, error.Message])),
         });
     }
 
@@ -175,12 +177,12 @@ else if (_states is not null)
         return Task.CompletedTask;
     }
 
-    private static string Label(ConnectorState state) => state switch
+    private string Label(ConnectorState state) => state switch
     {
-        ConnectorState.Off => "Off",
-        ConnectorState.NeedsSignIn => "Needs sign-in",
-        ConnectorState.Ready => "Ready",
-        ConnectorState.Failed => "Failed",
+        ConnectorState.Off => Text["Off"],
+        ConnectorState.NeedsSignIn => Text["NeedsSignIn"],
+        ConnectorState.Ready => Text["Ready"],
+        ConnectorState.Failed => Text["Failed"],
         _ => throw new ArgumentOutOfRangeException(nameof(state), state, "Unknown connector state."),
     };
 
@@ -188,32 +190,34 @@ else if (_states is not null)
 
     private string SyncLabel() => (Sync.IsSyncing, Sync.NextSync) switch
     {
-        (true, _) => "Syncing…",
-        (false, DateTimeOffset next) => $"Synced {next.Subtract(AppSync.Interval).ToLocalTime():HH:mm} · next {next.ToLocalTime():HH:mm}",
-        (false, null) => "Not synced yet",
+        (true, _) => Text["SyncingNow"],
+        (false, DateTimeOffset next) => Text["SyncedAt", Time(next.Subtract(AppSync.Interval)), Time(next)],
+        (false, null) => Text["NotSyncedYet"],
     };
 
-    private static string Detail(ConnectorStatus status, bool signingIn, bool syncing) => (signingIn, syncing, status) switch
+    private string Detail(ConnectorStatus status, bool signingIn, bool syncing) => (signingIn, syncing, status) switch
     {
-        (true, _, _) => "Waiting for you in the browser window.",
-        (_, true, _) => "Syncing now.",
-        (_, _, { State: ConnectorState.Ready, LastSynced: DateTimeOffset lastSynced }) => $"Last synced {lastSynced.ToLocalTime():HH:mm}.",
-        _ => status.Message,
+        (true, _, _) => Text["Waiting"],
+        (_, true, _) => Text["SyncingDetail"],
+        (_, _, { State: ConnectorState.Ready, LastSynced: DateTimeOffset lastSynced }) => Text["LastSynced", Time(lastSynced)],
+        _ => status.Message, // the connector's own message, in English
     };
 
-    private static string SigningNote(string name) => name switch
-    {
-        "Aula" => "A browser window has opened. Sign in with MitID there, and approve it in the MitID app on your phone.",
-        "Outlook" => "A browser window has opened. Sign in to your Microsoft account there.",
-        "KampKlar" => "A browser window has opened. Log in to Mit DBU there.",
-        _ => "A browser window has opened. Sign in there.",
-    };
+    private static string Time(DateTimeOffset at) => at.ToLocalTime().ToString("HH:mm", CultureInfo.CurrentCulture);
 
-    private static string What(string name) => name switch
+    private string SigningNote(string name) => Text[name switch
     {
-        "Aula" => "School messages, weekly letters and the school calendar",
-        "Outlook" => "The family calendars, read live when needed",
-        "KampKlar" => "Football activities, sign-ups and changes",
+        "Aula" => "SigningAula",
+        "Outlook" => "SigningOutlook",
+        "KampKlar" => "SigningKampKlar",
+        _ => "SigningOther",
+    }];
+
+    private string What(string name) => name switch
+    {
+        "Aula" => Text["WhatAula"],
+        "Outlook" => Text["WhatOutlook"],
+        "KampKlar" => Text["WhatKampKlar"],
         _ => "",
     };
 }

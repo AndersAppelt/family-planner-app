@@ -40,6 +40,35 @@ public class OutlookDataFolderTests
     }
 
     [Test]
+    public void WriteTokenCache_SavesAtTheSameTime_ReadersOnlySeeWholeSaves()
+    {
+        OutlookDataFolder dataFolder = new(_folder);
+        byte[][] saves = [.. Enumerable.Range(1, 8).Select(save => Enumerable.Repeat((byte)save, 256 * 1024 * save).ToArray())];
+        dataFolder.WriteTokenCache(saves[0]);
+        List<byte[]> reads = [];
+
+        Task writers = Task.WhenAll(saves.Select(save => Task.Run(() =>
+        {
+            for (int round = 0; round < 20; round++)
+            {
+                dataFolder.WriteTokenCache(save);
+            }
+        })));
+        while (!writers.IsCompleted)
+        {
+            reads.Add(dataFolder.ReadTokenCache()!);
+        }
+
+        writers.GetAwaiter().GetResult(); // throws if a write failed
+        reads.Add(dataFolder.ReadTokenCache()!);
+        Assert.Multiple(() =>
+        {
+            Assert.That(reads, Has.All.Matches<byte[]>(read => saves.Any(save => save.AsSpan().SequenceEqual(read))));
+            Assert.That(Directory.GetFiles(_folder), Is.EqualTo(new[] { dataFolder.TokenCachePath }), "no temporary files are left");
+        });
+    }
+
+    [Test]
     [Platform(Exclude = "Win")]
     [UnsupportedOSPlatform("windows")]
     public void WriteTokenCache_IsReadableByTheUserOnly()
@@ -117,6 +146,18 @@ public class OutlookDataFolderTests
             Assert.That(ErrorCode(token), Is.EqualTo("outlook.sign_in_required"));
             Assert.That(ErrorMessage(token), Does.Contain("outlook_sign_in"), "the message names the MCP sign-in tool");
         });
+    }
+
+    [Test]
+    public async Task GetAccessToken_UnreadableTokenCache_ReturnsSignInRequired()
+    {
+        OutlookDataFolder dataFolder = new(_folder);
+        dataFolder.WriteTokenCache("{}{\"two\":\"saves\"}"u8.ToArray());
+        OutlookSignIn signIn = new(ClientId, dataFolder);
+
+        Result<string> token = await signIn.GetAccessTokenAsync(CancellationToken.None);
+
+        Assert.That(ErrorCode(token), Is.EqualTo("outlook.sign_in_required"), "signing in again writes a new cache");
     }
 
     private static string Unwrap(Result<string> result) => result switch

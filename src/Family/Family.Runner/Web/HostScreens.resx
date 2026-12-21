@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="FamilyComputer" xml:space="preserve">
+    <value>Family computer</value>
+  </data>
+  <data name="Stopped" xml:space="preserve">
+    <value>Stopped. Open FamilyPlanner again to start it.</value>
+  </data>
+  <data name="Running" xml:space="preserve">
+    <value>Running · home network {0} · {1}</value>
+  </data>
+  <data name="NetworkOn" xml:space="preserve">
+    <value>on</value>
+  </data>
+  <data name="NetworkOff" xml:space="preserve">
+    <value>off</value>
+  </data>
+  <data name="Version" xml:space="preserve">
+    <value>version {0}</value>
+  </data>
+  <data name="DevelopmentBuild" xml:space="preserve">
+    <value>development build</value>
+  </data>
+  <data name="Updating" xml:space="preserve">
+    <value>Updating</value>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="Downloading" xml:space="preserve">
+    <value>Downloading version {0}</value>
+  </data>
+  <data name="Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="FamilyData" xml:space="preserve">
+    <value>Family data</value>
+  </data>
+  <data name="FamilyMembers" xml:space="preserve">
+    <value>Family members</value>
+  </data>
+  <data name="Connections" xml:space="preserve">
+    <value>Connections</value>
+  </data>
+  <data name="Assistant" xml:space="preserve">
+    <value>Assistant</value>
+  </data>
+  <data name="Model" xml:space="preserve">
+    <value>Model</value>
+  </data>
+  <data name="ModelIntro" xml:space="preserve">
+    <value>The assistant talks to a model on your home network, such as one loaded in LM Studio.</value>
+  </data>
+  <data name="RequestLog" xml:space="preserve">
+    <value>Request log</value>
+  </data>
+  <data name="OtherDevices" xml:space="preserve">
+    <value>Other devices</value>
+  </data>
+  <data name="DevicesAndNetwork" xml:space="preserve">
+    <value>Devices and network</value>
+  </data>
+  <data name="DevicesIntro" xml:space="preserve">
+    <value>Paired tablets and phones open the companion, the family’s everyday app. Connections and settings stay on this computer.</value>
+  </data>
+</root>

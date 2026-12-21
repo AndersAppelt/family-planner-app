@@ -4,11 +4,12 @@
 @using Family.Host
 @inject DevicePairing Pairing
 @inject NavigationManager Navigation
+@inject IStringLocalizer<Pair> Text
 @* A plain form, not interactive: a device that isn't paired gets no live connection to the host. *@
 
 <main>
-    <h1>Pair this device</h1>
-    <p class="note">Open FamilyPlanner on the Mac, choose Show a pairing code under Devices, and enter the code here.</p>
+    <h1>@Text["Heading"]</h1>
+    <p class="note">@Text["Note"]</p>
 
     @if (_error is not null)
     {
@@ -18,14 +19,14 @@
     <form method="post" @formname="pair" @onsubmit="PairDevice">
         <AntiforgeryToken />
         <label class="field">
-            <span>Code</span>
+            <span>@Text["Code"]</span>
             <input name="Code" value="@(Code ?? CodeFromLink)" inputmode="numeric" autocomplete="one-time-code" required />
         </label>
         <label class="field">
-            <span>Name this device</span>
-            <input name="Name" value="@Name" placeholder="Kitchen iPad" maxlength="60" required />
+            <span>@Text["DeviceName"]</span>
+            <input name="Name" value="@Name" placeholder="@Text["DeviceNamePlaceholder"]" maxlength="60" required />
         </label>
-        <button type="submit" class="primary">Pair</button>
+        <button type="submit" class="primary">@Text["Pair"]</button>
     </form>
 </main>
 

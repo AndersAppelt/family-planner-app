@@ -1,7 +1,9 @@
+@using System.Globalization
 @using Family.Core
 @using Family.Host
 @implements IDisposable
 @inject AppSync Sync
+@inject IStringLocalizer<CompanionHeader> Text
 @* The companion's header (docs/designs/family-app/Chat.dc.html): the last sync, and the connectors someone has to
    sign in to on the family computer, since a sign-in can't be done from a tablet or phone. *@
 
@@ -13,7 +15,7 @@
         <div class="name">FamilyPlanner</div>
     </div>
     <div class="status">
-        @if (SignInNote(_states) is string note)
+        @if (SignInNote(_states, Text) is string note)
         {
             <span class="pill" role="status"><span class="dot" aria-hidden="true"></span>@note</span>
         }
@@ -57,17 +59,17 @@
 
     private string SyncLabel() => (Sync.IsSyncing, Sync.NextSync) switch
     {
-        (true, _) => "Syncing…",
-        (false, DateTimeOffset next) => $"Synced {next.Subtract(AppSync.Interval).ToLocalTime():HH:mm}",
-        (false, null) => "Not synced yet",
+        (true, _) => Text["Syncing"],
+        (false, DateTimeOffset next) => Text["SyncedAt", next.Subtract(AppSync.Interval).ToLocalTime().ToString("HH:mm", CultureInfo.CurrentCulture)],
+        (false, null) => Text["NotSyncedYet"],
     };
 
     /// <summary>"Aula needs a sign-in on the family computer", naming every connector that does; null when none.</summary>
-    internal static string? SignInNote(IEnumerable<ConnectorStatus> states) =>
+    internal static string? SignInNote(IEnumerable<ConnectorStatus> states, IStringLocalizer text) =>
         states.Where(status => status.State == ConnectorState.NeedsSignIn).Select(status => status.Name).ToList() switch
         {
             [] => null,
-            [string name] => $"{name} needs a sign-in on the family computer",
-            [.. List<string> names, string last] => $"{string.Join(", ", names)} and {last} need a sign-in on the family computer",
+            [string name] => text["OneNeedsSignIn", name].Value,
+            [.. List<string> names, string last] => text["SomeNeedSignIn", string.Join(", ", names), last].Value,
         };
 }

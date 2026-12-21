@@ -121,6 +121,8 @@ public sealed class BlockStoreTests
             Assert.That(first, Is.True);
             Assert.That(second, Is.False);
             Assert.That(Value(store.OpenBlocks()), Is.Empty);
+            Assert.That(Value(store.DoneKeys("sign-in")), Is.EqualTo(new[] { "aula" }));
+            Assert.That(Value(store.DoneKeys("another-workflow")), Is.Empty);
         });
     }
 

@@ -67,7 +67,7 @@ internal static class FamilyMcpServer
             .WithTools(new KampKlarTools(databasePath))
             .WithTools(new KampKlarSignUpTools(databasePath, new SessionStore(Path.Combine(dataFolder, ".kampklar-session.json"))))
             .WithOutlookTools(dataFolder)
-            .WithPrompts([typeof(FamilyWorkflows), typeof(AulaWorkflows), typeof(KampKlarWorkflows)])
+            .WithPrompts([typeof(FamilyWorkflows), typeof(AulaWorkflows)])
             .WithRequestFilters(filters => LeaveOutConnectorsThatAreOff(filters, dataFolder));
     }
 

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Heading" xml:space="preserve">
+    <value>Forespørgselslog</value>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>Alle forespørgsler, assistenten har sendt til en model, som de står i logfilerne.</value>
+  </data>
+  <data name="ShowInFinder" xml:space="preserve">
+    <value>Vis i Finder</value>
+  </data>
+  <data name="Unreadable" xml:space="preserve">
+    <value>Nogle linjer i loggen kunne ikke læses:</value>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>Assistenten har ikke sendt nogen forespørgsler endnu.</value>
+  </data>
+  <data name="Requests" xml:space="preserve">
+    <value>Forespørgsler</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Søg i loggen</value>
+  </data>
+  <data name="NoMatch" xml:space="preserve">
+    <value>Ingen forespørgsler passer.</value>
+  </data>
+  <data name="Request" xml:space="preserve">
+    <value>Forespørgsel</value>
+  </data>
+  <data name="CollapseAll" xml:space="preserve">
+    <value>Fold alle sammen</value>
+  </data>
+  <data name="ExpandAll" xml:space="preserve">
+    <value>Fold alle ud</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Kopieret</value>
+  </data>
+  <data name="CopyJson" xml:space="preserve">
+    <value>Kopiér som JSON</value>
+  </data>
+  <data name="Endpoint" xml:space="preserve">
+    <value>Adresse</value>
+  </data>
+  <data name="Model" xml:space="preserve">
+    <value>Model</value>
+  </data>
+  <data name="Messages" xml:space="preserve">
+    <value>Beskeder</value>
+  </data>
+  <data name="File" xml:space="preserve">
+    <value>Fil</value>
+  </data>
+  <data name="FileLine" xml:space="preserve">
+    <value>{0}, linje {1}</value>
+  </data>
+  <data name="CopyFailed" xml:space="preserve">
+    <value>Kunne ikke kopiere forespørgslen: {0}</value>
+  </data>
+  <data name="OpenFailed" xml:space="preserve">
+    <value>Kunne ikke åbne {0}: {1}</value>
+  </data>
+  <data name="Contents" xml:space="preserve">
+    <value>{0} beskeder · {1}</value>
+  </data>
+  <data name="KindText" xml:space="preserve">
+    <value>tekst</value>
+  </data>
+  <data name="KindCall" xml:space="preserve">
+    <value>funktionskald</value>
+  </data>
+  <data name="KindResult" xml:space="preserve">
+    <value>funktionsresultat</value>
+  </data>
+</root>

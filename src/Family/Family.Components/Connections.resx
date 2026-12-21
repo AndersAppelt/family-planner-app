@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Heading" xml:space="preserve">
+    <value>Connections</value>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>Turn on the apps your family uses. Sign in when it suits you: the app never opens a sign-in window by itself.</value>
+  </data>
+  <data name="Syncing" xml:space="preserve">
+    <value>Syncing</value>
+  </data>
+  <data name="SyncNow" xml:space="preserve">
+    <value>Sync now</value>
+  </data>
+  <data name="Checking" xml:space="preserve">
+    <value>Checking the connections…</value>
+  </data>
+  <data name="Connectors" xml:space="preserve">
+    <value>Connectors</value>
+  </data>
+  <data name="SigningIn" xml:space="preserve">
+    <value>Signing in</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="SwitchLabel" xml:space="preserve">
+    <value>{0} on</value>
+  </data>
+  <data name="Footer" xml:space="preserve">
+    <value>Everything stays on this computer, in ~/.family-planner. FamilyPlanner syncs every 30 minutes while it runs.</value>
+  </data>
+  <data name="SignInFailed" xml:space="preserve">
+    <value>Signing in to {0} failed: {1}</value>
+  </data>
+  <data name="Off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="NeedsSignIn" xml:space="preserve">
+    <value>Needs sign-in</value>
+  </data>
+  <data name="Ready" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="Failed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="SyncingNow" xml:space="preserve">
+    <value>Syncing…</value>
+  </data>
+  <data name="SyncedAt" xml:space="preserve">
+    <value>Synced {0} · next {1}</value>
+  </data>
+  <data name="NotSyncedYet" xml:space="preserve">
+    <value>Not synced yet</value>
+  </data>
+  <data name="Waiting" xml:space="preserve">
+    <value>Waiting for you in the browser window.</value>
+  </data>
+  <data name="SyncingDetail" xml:space="preserve">
+    <value>Syncing now.</value>
+  </data>
+  <data name="LastSynced" xml:space="preserve">
+    <value>Last synced {0}.</value>
+  </data>
+  <data name="SigningAula" xml:space="preserve">
+    <value>A browser window has opened. Sign in with MitID there, and approve it in the MitID app on your phone.</value>
+  </data>
+  <data name="SigningOutlook" xml:space="preserve">
+    <value>A browser window has opened. Sign in to your Microsoft account there.</value>
+  </data>
+  <data name="SigningKampKlar" xml:space="preserve">
+    <value>A browser window has opened. Log in to Mit DBU there.</value>
+  </data>
+  <data name="SigningOther" xml:space="preserve">
+    <value>A browser window has opened. Sign in there.</value>
+  </data>
+  <data name="WhatAula" xml:space="preserve">
+    <value>School messages, weekly letters and the school calendar</value>
+  </data>
+  <data name="WhatOutlook" xml:space="preserve">
+    <value>The family calendars, read live when needed</value>
+  </data>
+  <data name="WhatKampKlar" xml:space="preserve">
+    <value>Football activities, sign-ups and changes</value>
+  </data>
+</root>

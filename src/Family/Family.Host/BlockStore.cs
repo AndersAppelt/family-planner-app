@@ -235,6 +235,29 @@ public sealed class BlockStore : IDisposable
         }
     }
 
+    /// <summary>The keys of <paramref name="workflow"/>'s blocks that were acted on (done), in no particular order.</summary>
+    public Result<string[]> DoneKeys(string workflow)
+    {
+        try
+        {
+            using SqliteCommand command = _connection.CreateCommand();
+            command.CommandText = "SELECT key FROM blocks WHERE workflow = $workflow AND state = 'done'";
+            _ = command.Parameters.AddWithValue("$workflow", workflow); // returns the parameter
+            using SqliteDataReader reader = command.ExecuteReader();
+            List<string> keys = [];
+            while (reader.Read())
+            {
+                keys.Add(reader.GetString(0));
+            }
+
+            return keys.ToArray();
+        }
+        catch (SqliteException exception)
+        {
+            return new Error("blocks.read_failed", $"Could not read {workflow}'s done blocks: {exception.Message}");
+        }
+    }
+
     /// <summary>Every open block, soonest first; those without a time last, newest first.</summary>
     public Result<Block[]> OpenBlocks()
     {

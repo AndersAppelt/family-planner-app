@@ -60,6 +60,9 @@ public sealed class RequestLogTests
         Assert.That(RequestLog.Matches(request, query), Is.EqualTo(matches));
     }
 
-    [Test]
+    [Test, SetCulture("en")]
     public void ShowsSizesInKilobytes() => Assert.That(RequestLog.Kilobytes(2140), Is.EqualTo("2.1 KB"));
+
+    [Test, SetCulture("da")]
+    public void ShowsSizesInTheScreensLanguage() => Assert.That(RequestLog.Kilobytes(2140), Is.EqualTo("2,1 KB"));
 }

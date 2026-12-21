@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="NeedsSignIn" xml:space="preserve">
+    <value>{0} skal logges ind</value>
+  </data>
+  <data name="SignInOnComputer" xml:space="preserve">
+    <value>Log ind på familiens computer.</value>
+  </data>
+  <data name="NotAnswered" xml:space="preserve">
+    <value>{0} har ikke svaret endnu.</value>
+  </data>
+  <data name="MeetAtTimeAndPlace" xml:space="preserve">
+    <value>Mødetid {0}, {1}.</value>
+  </data>
+  <data name="MeetAtTime" xml:space="preserve">
+    <value>Mødetid {0}.</value>
+  </data>
+  <data name="MeetAtPlace" xml:space="preserve">
+    <value>Mødested {0}.</value>
+  </data>
+  <data name="SignUp" xml:space="preserve">
+    <value>Tilmeld</value>
+  </data>
+  <data name="SignOff" xml:space="preserve">
+    <value>Frameld</value>
+  </data>
+  <data name="NotInCalendar" xml:space="preserve">
+    <value>{0} skal med ({1}), men det står ikke i {2}.</value>
+  </data>
+  <data name="AddToCalendar" xml:space="preserve">
+    <value>Sæt i kalenderen</value>
+  </data>
+  <data name="ChangedInKampKlar" xml:space="preserve">
+    <value>KampKlar har ændret det, efter det kom i {0}: {1}.</value>
+  </data>
+  <data name="MoveInCalendar" xml:space="preserve">
+    <value>Flyt i kalenderen</value>
+  </data>
+  <data name="NoLongerGoes" xml:space="preserve">
+    <value>{0} skal ikke længere med ({1}), men det står stadig i {2}.</value>
+  </data>
+  <data name="RemovedFromKampKlar" xml:space="preserve">
+    <value>fjernet fra KampKlar</value>
+  </data>
+  <data name="RemoveFromCalendar" xml:space="preserve">
+    <value>Fjern fra kalenderen</value>
+  </data>
+</root>

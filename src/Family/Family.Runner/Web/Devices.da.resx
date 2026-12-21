@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Heading" xml:space="preserve">
+    <value>Enheder</value>
+  </data>
+  <data name="QrLabel" xml:space="preserve">
+    <value>QR-kode til forbindelseslinket</value>
+  </data>
+  <data name="ScanIt" xml:space="preserve">
+    <value>Scan den med tablettens eller telefonens kamera, eller åbn</value>
+  </data>
+  <data name="TurnOnNetwork" xml:space="preserve">
+    <value>Slå hjemmenetværket til ovenfor, så andre enheder kan nå denne computer. Så vises en QR-kode her, som kan scannes.</value>
+  </data>
+  <data name="CodeLabel" xml:space="preserve">
+    <value>Forbindelseskode</value>
+  </data>
+  <data name="EnterCode" xml:space="preserve">
+    <value>Åbn FamilyPlanner på tabletten eller telefonen, og skriv denne kode. Den virker én gang, indtil {0}, og forbinder {1}.</value>
+  </data>
+  <data name="NonePaired" xml:space="preserve">
+    <value>Ingen enheder er forbundet.</value>
+  </data>
+  <data name="SomePaired" xml:space="preserve">
+    <value>{0} forbundet.</value>
+  </data>
+  <data name="PairFor" xml:space="preserve">
+    <value>Forbind en enhed til</value>
+  </data>
+  <data name="ShowCode" xml:space="preserve">
+    <value>Vis en forbindelseskode</value>
+  </data>
+  <data name="NewCode" xml:space="preserve">
+    <value>Ny kode</value>
+  </data>
+  <data name="PairedAt" xml:space="preserve">
+    <value>Forbundet {0}</value>
+  </data>
+  <data name="BelongsTo" xml:space="preserve">
+    <value>Hvem {0} tilhører</value>
+  </data>
+  <data name="RemoveDevice" xml:space="preserve">
+    <value>Fjern {0}</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Fjern</value>
+  </data>
+  <data name="About" xml:space="preserve">
+    <value>En forbundet enhed åbner familiens app til tablets og telefoner: en forælders får assistenten, et barns får assistenten med kun de værktøjer, der læser. Forbindelserne bliver på denne computer. Fjern en enhed, I ikke længere bruger.</value>
+  </data>
+  <data name="ParentAccess" xml:space="preserve">
+    <value>Forælders adgang</value>
+  </data>
+  <data name="ChildAccess" xml:space="preserve">
+    <value>Barns adgang</value>
+  </data>
+  <data name="NoAccess" xml:space="preserve">
+    <value>Ingen adgang: medlemmet findes ikke længere</value>
+  </data>
+  <data name="ForMember" xml:space="preserve">
+    <value>en enhed til {0}</value>
+  </data>
+  <data name="MemberGone" xml:space="preserve">
+    <value>et medlem, der ikke længere findes</value>
+  </data>
+  <data name="SharedParent" xml:space="preserve">
+    <value>en delt enhed med en forælders adgang</value>
+  </data>
+  <data name="SharedChild" xml:space="preserve">
+    <value>en delt enhed med et barns adgang</value>
+  </data>
+</root>

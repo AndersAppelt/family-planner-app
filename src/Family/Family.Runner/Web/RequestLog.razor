@@ -9,17 +9,18 @@
 @using Microsoft.JSInterop
 @inject AppSync Sync
 @inject IJSRuntime JS
+@inject IStringLocalizer<RequestLog> Text
 @* The request log on the family computer (docs/designs/family-app/Log.dc.html, docs/features/request-log.md): every
    request the assistant sent to its model, by day, read from the log files each time the page opens. *@
 
 <div class="heading">
     <div class="intro">
-        <h1>Request log</h1>
-        <p>Every request the assistant has sent to a model, as written to the log files.</p>
+        <h1>@Text["Heading"]</h1>
+        <p>@Text["Intro"]</p>
     </div>
     @if (OperatingSystem.IsMacOS())
     {
-        <button type="button" class="button" disabled="@(!Directory.Exists(Folder))" @onclick="ShowInFinder">Show in Finder</button>
+        <button type="button" class="button" disabled="@(!Directory.Exists(Folder))" @onclick="ShowInFinder">@Text["ShowInFinder"]</button>
     }
 </div>
 
@@ -31,7 +32,7 @@
 @if (_contents is { Problems.Count: > 0 } withProblems)
 {
     <div class="problem">
-        <p>Some lines in the log couldn’t be read:</p>
+        <p>@Text["Unreadable"]</p>
         <ul>
             @foreach (string line in withProblems.Problems)
             {
@@ -43,25 +44,25 @@
 
 @if (_contents is { Requests.Count: 0 })
 {
-    <p class="empty">The assistant hasn’t sent any requests yet.</p>
+    <p class="empty">@Text["Empty"]</p>
 }
 else if (_contents is not null)
 {
     <div class="panes">
-        <section aria-label="Requests" class="requests">
+        <section aria-label="@Text["Requests"]" class="requests">
             <div class="search">
-                <label for="log-search" class="sr-only">Search the log</label>
-                <input id="log-search" type="search" placeholder="Search the log" @bind="_query" @bind:event="oninput" />
+                <label for="log-search" class="sr-only">@Text["Search"]</label>
+                <input id="log-search" type="search" placeholder="@Text["Search"]" @bind="_query" @bind:event="oninput" />
             </div>
             @foreach (IGrouping<DateTime, LoggedRequest> day in Shown.GroupBy(request => request.Time.ToLocalTime().Date))
             {
-                <div class="day">@day.Key.ToString("dddd d MMMM", CultureInfo.InvariantCulture)</div>
+                <div class="day">@day.Key.ToString("dddd d MMMM", CultureInfo.CurrentCulture)</div>
                 @foreach (LoggedRequest request in day)
                 {
                     ChatMessage last = request.Messages[^1];
                     <button type="button" class="request" aria-pressed="@(request == _selected ? "true" : "false")" @onclick="() => Select(request)">
                         <span class="request-top">
-                            <span class="time">@request.Time.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture)</span>
+                            <span class="time">@request.Time.ToLocalTime().ToString("HH:mm:ss", CultureInfo.CurrentCulture)</span>
                             <span class="meta">@Contents(request)</span>
                         </span>
                         <span class="preview">@last.Role.Value: @Describe(last, request.Messages).Preview</span>
@@ -70,34 +71,34 @@ else if (_contents is not null)
             }
             @if (!Shown.Any())
             {
-                <p class="none">No requests match.</p>
+                <p class="none">@Text["NoMatch"]</p>
             }
         </section>
 
         @if (_selected is LoggedRequest selected)
         {
             DateTimeOffset local = selected.Time.ToLocalTime();
-            <section aria-label="Request" class="detail">
+            <section aria-label="@Text["Request"]" class="detail">
                 <div class="detail-top">
                     <div>
-                        <h2>@local.ToString("HH:mm:ss", CultureInfo.InvariantCulture)</h2>
-                        <div class="date">@local.ToString("dddd d MMMM yyyy", CultureInfo.InvariantCulture)</div>
+                        <h2>@local.ToString("HH:mm:ss", CultureInfo.CurrentCulture)</h2>
+                        <div class="date">@local.ToString("dddd d MMMM yyyy", CultureInfo.CurrentCulture)</div>
                     </div>
                     <div class="actions">
-                        <button type="button" class="button" @onclick="ToggleAll">@(AllOpen(selected) ? "Collapse all" : "Expand all")</button>
-                        <button type="button" class="button" @onclick="CopyAsync">@(_copied ? "Copied" : "Copy as JSON")</button>
+                        <button type="button" class="button" @onclick="ToggleAll">@Text[AllOpen(selected) ? "CollapseAll" : "ExpandAll"]</button>
+                        <button type="button" class="button" @onclick="CopyAsync">@Text[_copied ? "Copied" : "CopyJson"]</button>
                     </div>
                 </div>
 
                 <dl>
-                    <dt>Endpoint</dt>
+                    <dt>@Text["Endpoint"]</dt>
                     <dd>@selected.Endpoint</dd>
-                    <dt>Model</dt>
+                    <dt>@Text["Model"]</dt>
                     <dd>@selected.Model</dd>
-                    <dt>Messages</dt>
+                    <dt>@Text["Messages"]</dt>
                     <dd>@Contents(selected)</dd>
-                    <dt>File</dt>
-                    <dd>@selected.File, line @selected.Line</dd>
+                    <dt>@Text["File"]</dt>
+                    <dd>@Text["FileLine", selected.File, selected.Line]</dd>
                 </dl>
 
                 <div class="messages">
@@ -110,7 +111,7 @@ else if (_contents is not null)
                         <div class="message">
                             <button type="button" aria-expanded="@(open ? "true" : "false")" @onclick="() => _open[number] = !open">
                                 <span class="role role-@message.Role.Value">@message.Role.Value</span>
-                                <span class="kind">@shown.Kind</span>
+                                <span class="kind">@KindText(shown.Kind)</span>
                                 <span class="preview">@(open ? "" : shown.Preview)</span>
                                 <span class="size">@Kilobytes(Size(message))</span>
                                 <svg class="@(open ? "chevron open" : "chevron")" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5C5B56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
@@ -188,7 +189,7 @@ else if (_contents is not null)
         }
         catch (JSException exception)
         {
-            _problem = $"Couldn’t copy the request: {exception.Message}";
+            _problem = Text["CopyFailed", exception.Message];
         }
     }
 
@@ -200,14 +201,21 @@ else if (_contents is not null)
         }
         catch (Win32Exception exception)
         {
-            _problem = $"Couldn’t open {Folder}: {exception.Message}";
+            _problem = Text["OpenFailed", Folder, exception.Message];
         }
     }
 
-    private static string Contents(LoggedRequest request) =>
-        $"{request.Messages.Count} messages · {Kilobytes(request.Messages.Sum(Size))}";
+    private string Contents(LoggedRequest request) => Text["Contents", request.Messages.Count, Kilobytes(request.Messages.Sum(Size))];
 
-    internal static string Kilobytes(int bytes) => (bytes / 1000.0).ToString("0.0", CultureInfo.InvariantCulture) + " KB";
+    // Describe's kinds are stable names, also for searching; the page shows them in its language.
+    private string KindText(string kind) => Text[kind switch
+    {
+        "function call" => "KindCall",
+        "function result" => "KindResult",
+        _ => "KindText",
+    }];
+
+    internal static string Kilobytes(int bytes) => (bytes / 1000.0).ToString("0.0", CultureInfo.CurrentCulture) + " KB";
 
     /// <summary>The message's size as the log writes it.</summary>
     internal static int Size(ChatMessage message) =>

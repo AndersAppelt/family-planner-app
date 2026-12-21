@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="FamilyComputer" xml:space="preserve">
+    <value>Familiens computer</value>
+  </data>
+  <data name="Stopped" xml:space="preserve">
+    <value>Stoppet. Åbn FamilyPlanner igen for at starte den.</value>
+  </data>
+  <data name="Running" xml:space="preserve">
+    <value>Kører · hjemmenetværk {0} · {1}</value>
+  </data>
+  <data name="NetworkOn" xml:space="preserve">
+    <value>til</value>
+  </data>
+  <data name="NetworkOff" xml:space="preserve">
+    <value>fra</value>
+  </data>
+  <data name="Version" xml:space="preserve">
+    <value>version {0}</value>
+  </data>
+  <data name="DevelopmentBuild" xml:space="preserve">
+    <value>udviklingsversion</value>
+  </data>
+  <data name="Updating" xml:space="preserve">
+    <value>Opdaterer</value>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>Opdater</value>
+  </data>
+  <data name="Downloading" xml:space="preserve">
+    <value>Henter version {0}</value>
+  </data>
+  <data name="Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Indstillinger</value>
+  </data>
+  <data name="FamilyData" xml:space="preserve">
+    <value>Familiens data</value>
+  </data>
+  <data name="FamilyMembers" xml:space="preserve">
+    <value>Familiemedlemmer</value>
+  </data>
+  <data name="Connections" xml:space="preserve">
+    <value>Forbindelser</value>
+  </data>
+  <data name="Assistant" xml:space="preserve">
+    <value>Assistent</value>
+  </data>
+  <data name="Model" xml:space="preserve">
+    <value>Model</value>
+  </data>
+  <data name="ModelIntro" xml:space="preserve">
+    <value>Assistenten taler med en model på jeres hjemmenetværk, fx en der er indlæst i LM Studio.</value>
+  </data>
+  <data name="RequestLog" xml:space="preserve">
+    <value>Forespørgselslog</value>
+  </data>
+  <data name="OtherDevices" xml:space="preserve">
+    <value>Andre enheder</value>
+  </data>
+  <data name="DevicesAndNetwork" xml:space="preserve">
+    <value>Enheder og netværk</value>
+  </data>
+  <data name="DevicesIntro" xml:space="preserve">
+    <value>Forbundne tablets og telefoner åbner familiens app til hverdagen. Forbindelser og indstillinger bliver på denne computer.</value>
+  </data>
+</root>

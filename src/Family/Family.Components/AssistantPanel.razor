@@ -1,17 +1,18 @@
+@inject IStringLocalizer<AssistantPanel> Text
 @* The design: docs/designs/family-app/SettingsAssistant.dc.html. Its page's heading is the host's. *@
-<section aria-label="Model settings">
+<section aria-label="@Text["Settings"]">
     <div class="card">
         <label class="field">
-            <span>Endpoint</span>
-            <span class="hint">A chat-completions address on your home network.</span>
+            <span>@Text["Endpoint"]</span>
+            <span class="hint">@Text["EndpointHint"]</span>
             <input type="url" value="@_endpoint" spellcheck="false" disabled="@_checking" @onchange="EndpointChangedAsync" />
         </label>
         <label class="field">
-            <span>Model</span>
+            <span>@Text["Model"]</span>
             <select value="@(_model ?? "")" disabled="@(_checking || _models is null)" @onchange="ModelChanged">
                 @if (_model is null || _models?.Contains(_model) != true)
                 {
-                    <option value="">Pick a model</option>
+                    <option value="">@Text["PickModel"]</option>
                 }
                 @foreach (string model in _models ?? [])
                 {
@@ -21,7 +22,7 @@
         </label>
         <div class="footer">
             <div class="status @(_ready ? "ready" : "problem")" role="status">@_status</div>
-            <button type="button" class="secondary" disabled="@_checking" @onclick="CheckAsync">Check again</button>
+            <button type="button" class="secondary" disabled="@_checking" @onclick="CheckAsync">@Text["CheckAgain"]</button>
         </div>
     </div>
 </section>
@@ -40,7 +41,7 @@
 
     private List<string>? _models;
 
-    private string _status = "Checking the model server…";
+    private string _status = "";
 
     private bool _ready;
 
@@ -48,6 +49,7 @@
 
     protected override async Task OnInitializedAsync()
     {
+        _status = Text["Checking"];
         switch (HostConfig.Assistant(ConfigPath))
         {
             case AssistantSettings settings:
@@ -63,7 +65,7 @@
     /// <summary>Asks the server for its models and says whether the chosen one is there.</summary>
     private async Task CheckAsync()
     {
-        (_checking, _status) = (true, "Checking the model server…");
+        (_checking, _status) = (true, Text["Checking"]);
         Result<List<string>> models = AssistantSettings.Create(_endpoint, _model) switch
         {
             Error error => error,
@@ -120,9 +122,9 @@
     private void ShowModelState() =>
         (_ready, _status) = (_model, _models) switch
         {
-            (string model, List<string> models) when models.Contains(model) => (true, $"Ready: {model}."),
-            (string model, List<string>) => (false, $"{model} is not offered at this address. Pick another model."),
-            (null, List<string> models) => (false, $"The server answers with {models.Count} models. Pick one."),
+            (string model, List<string> models) when models.Contains(model) => (true, Text["Ready", model]),
+            (string model, List<string>) => (false, Text["NotOffered", model]),
+            (null, List<string> models) => (false, Text["PickOne", models.Count]),
             (_, null) => (false, _status),
         };
 

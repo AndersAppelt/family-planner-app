@@ -2,6 +2,7 @@
 @using Family.Host
 @using Velopack
 @inject HostNetwork Network
+@inject IStringLocalizer<HostScreens> Text
 @* The admin system on the host computer (docs/designs/family-app/Main.dc.html): a header, a side nav and one page at a
    time, and for whoever may manage the host the home network and the paired devices. The runner signs in itself, so
    the screens run this same executable. *@
@@ -12,55 +13,55 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
         </div>
         <div class="name">FamilyPlanner</div>
-        <span class="badge">Family computer</span>
+        <span class="badge">@Text["FamilyComputer"]</span>
     </div>
     <div class="status">
         @if (_stopping)
         {
-            <div class="running" role="status">Stopped. Open FamilyPlanner again to start it.</div>
+            <div class="running" role="status">@Text["Stopped"]</div>
         }
         else
         {
-            <div class="running">Running · home network @(Network.On ? "on" : "off") · @VersionText(AppInstance.Current.Version)</div>
+            <div class="running">@Text["Running", Text[Network.On ? "NetworkOn" : "NetworkOff"], VersionText(AppInstance.Current.Version, Text)]</div>
             @if (_updateNotice is not null)
             {
                 <div class="update" role="status">@_updateNotice</div>
             }
             @if (CanManageHost && _update is { NewerVersion: not null })
             {
-                <button type="button" class="secondary" disabled="@_updating" @onclick="UpdateAsync">@(_updating ? "Updating" : "Update")</button>
+                <button type="button" class="secondary" disabled="@_updating" @onclick="UpdateAsync">@Text[_updating ? "Updating" : "Update"]</button>
             }
             @if (CanManageHost)
             {
-                <button type="button" class="secondary" @onclick="Stop">Stop</button>
+                <button type="button" class="secondary" @onclick="Stop">@Text["Stop"]</button>
             }
         }
     </div>
 </header>
 
 <div class="layout">
-    <nav aria-label="Settings">
+    <nav aria-label="@Text["Settings"]">
         <div class="group">
-            <div class="group-name">Family data</div>
+            <div class="group-name">@Text["FamilyData"]</div>
             @if (CanManageHost)
             {
-                <button type="button" aria-current="@Current(Page.Members)" @onclick="() => _page = Page.Members">Family members</button>
+                <button type="button" aria-current="@Current(Page.Members)" @onclick="() => _page = Page.Members">@Text["FamilyMembers"]</button>
             }
-            <button type="button" aria-current="@Current(Page.Connections)" @onclick="() => _page = Page.Connections">Connections</button>
+            <button type="button" aria-current="@Current(Page.Connections)" @onclick="() => _page = Page.Connections">@Text["Connections"]</button>
         </div>
         <div class="group">
-            <div class="group-name">Assistant</div>
-            <button type="button" aria-current="@Current(Page.Model)" @onclick="() => _page = Page.Model">Model</button>
+            <div class="group-name">@Text["Assistant"]</div>
+            <button type="button" aria-current="@Current(Page.Model)" @onclick="() => _page = Page.Model">@Text["Model"]</button>
             @if (CanManageHost)
             {
-                <button type="button" aria-current="@Current(Page.Log)" @onclick="() => _page = Page.Log">Request log</button>
+                <button type="button" aria-current="@Current(Page.Log)" @onclick="() => _page = Page.Log">@Text["RequestLog"]</button>
             }
         </div>
         @if (CanManageHost)
         {
             <div class="group">
-                <div class="group-name">Other devices</div>
-                <button type="button" aria-current="@Current(Page.Devices)" @onclick="() => _page = Page.Devices">Devices and network</button>
+                <div class="group-name">@Text["OtherDevices"]</div>
+                <button type="button" aria-current="@Current(Page.Devices)" @onclick="() => _page = Page.Devices">@Text["DevicesAndNetwork"]</button>
             </div>
         }
     </nav>
@@ -68,12 +69,16 @@
     @* Hidden rather than removed, so a sign-in or a pairing code lives on while the family looks at another page. *@
     <main hidden="@(_page != Page.Connections)">
         <Connections RunnerPath="@RunnerPath" />
+        @if (CanManageHost)
+        {
+            <CalendarWorkflow />
+        }
     </main>
 
     <main hidden="@(_page != Page.Model)">
         <div class="intro">
-            <h1>Model</h1>
-            <p>The assistant talks to a model on your home network, such as one loaded in LM Studio.</p>
+            <h1>@Text["Model"]</h1>
+            <p>@Text["ModelIntro"]</p>
         </div>
         <AssistantPanel ConfigPath="@Sync.ConfigPath" />
     </main>
@@ -97,10 +102,11 @@
     {
         <main hidden="@(_page != Page.Devices)">
             <div class="intro">
-                <h1>Devices and network</h1>
-                <p>Paired tablets and phones open the companion, the family’s everyday app. Connections and settings stay on this computer.</p>
+                <h1>@Text["DevicesAndNetwork"]</h1>
+                <p>@Text["DevicesIntro"]</p>
             </div>
             <HomeNetwork />
+            <LanguagePicker />
             <Devices Shown="@(_page == Page.Devices)" />
         </main>
     }
@@ -142,7 +148,7 @@
         }
 
         _updating = true;
-        _updateNotice = $"Downloading version {_update.NewerVersion}";
+        _updateNotice = Text["Downloading", _update.NewerVersion ?? ""];
         Result<string> installed = await AppUpdates.DownloadAndApplyOnExitAsync(manager, update, CancellationToken.None);
         _updateNotice = AppUpdates.InstallNotice(installed);
         _updating = installed switch
@@ -179,6 +185,7 @@
         Lifetime.StopApplication();
     }
 
-    // "version 0.0.2" for the installed app; a dev build says "development build" as it is.
-    internal static string VersionText(string version) => version == AppInstance.DevelopmentBuild ? version : $"version {version}";
+    // "version 0.0.2" for the installed app; a dev build says "development build".
+    internal static string VersionText(string version, IStringLocalizer text) =>
+        version == AppInstance.DevelopmentBuild ? text["DevelopmentBuild"].Value : text["Version", version].Value;
 }

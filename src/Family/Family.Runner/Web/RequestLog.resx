@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Heading" xml:space="preserve">
+    <value>Request log</value>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>Every request the assistant has sent to a model, as written to the log files.</value>
+  </data>
+  <data name="ShowInFinder" xml:space="preserve">
+    <value>Show in Finder</value>
+  </data>
+  <data name="Unreadable" xml:space="preserve">
+    <value>Some lines in the log couldn’t be read:</value>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>The assistant hasn’t sent any requests yet.</value>
+  </data>
+  <data name="Requests" xml:space="preserve">
+    <value>Requests</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Search the log</value>
+  </data>
+  <data name="NoMatch" xml:space="preserve">
+    <value>No requests match.</value>
+  </data>
+  <data name="Request" xml:space="preserve">
+    <value>Request</value>
+  </data>
+  <data name="CollapseAll" xml:space="preserve">
+    <value>Collapse all</value>
+  </data>
+  <data name="ExpandAll" xml:space="preserve">
+    <value>Expand all</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="CopyJson" xml:space="preserve">
+    <value>Copy as JSON</value>
+  </data>
+  <data name="Endpoint" xml:space="preserve">
+    <value>Endpoint</value>
+  </data>
+  <data name="Model" xml:space="preserve">
+    <value>Model</value>
+  </data>
+  <data name="Messages" xml:space="preserve">
+    <value>Messages</value>
+  </data>
+  <data name="File" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="FileLine" xml:space="preserve">
+    <value>{0}, line {1}</value>
+  </data>
+  <data name="CopyFailed" xml:space="preserve">
+    <value>Couldn’t copy the request: {0}</value>
+  </data>
+  <data name="OpenFailed" xml:space="preserve">
+    <value>Couldn’t open {0}: {1}</value>
+  </data>
+  <data name="Contents" xml:space="preserve">
+    <value>{0} messages · {1}</value>
+  </data>
+  <data name="KindText" xml:space="preserve">
+    <value>text</value>
+  </data>
+  <data name="KindCall" xml:space="preserve">
+    <value>function call</value>
+  </data>
+  <data name="KindResult" xml:space="preserve">
+    <value>function result</value>
+  </data>
+</root>

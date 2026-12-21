@@ -1,15 +1,16 @@
 @using Microsoft.Extensions.AI
 @implements IAsyncDisposable
+@inject IStringLocalizer<ChatPanel> Text
 
 @* The design: docs/designs/family-app/Chat.dc.html, ChatChild.dc.html on a device that may only read, and
    ChatEmpty.dc.html when the model can't be reached. The model is chosen on the family computer, not here. *@
 <div class="heading">
     <div class="intro">
-        <h1>Assistant</h1>
-        <p>@(Access.Change ? "Ask about Aula, KampKlar and your calendars." : "Ask about school, football and the week.")</p>
+        <h1>@Text["Heading"]</h1>
+        <p>@Text[Access.Change ? "IntroParent" : "IntroChild"]</p>
     </div>
     <div class="controls">
-        <button type="button" class="secondary" disabled="@(Unavailable || _busy)" @onclick="NewChatAsync">New chat</button>
+        <button type="button" class="secondary" disabled="@(Unavailable || _busy)" @onclick="NewChatAsync">@Text["NewChat"]</button>
     </div>
 </div>
 
@@ -17,17 +18,17 @@
 {
     <div class="warning" role="alert">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8A4510" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg>
-        <div class="warning-text" title="@problem">The assistant can’t answer right now: the family computer can’t reach its model. Check Model in FamilyPlanner on the family computer.</div>
-        <button type="button" class="primary" disabled="@_checking" @onclick="CheckServerAsync">Try again</button>
+        <div class="warning-text" title="@problem">@Text["Unreachable"]</div>
+        <button type="button" class="primary" disabled="@_checking" @onclick="CheckServerAsync">@Text["TryAgain"]</button>
     </div>
 }
 
 @if (_entries.Count == 0)
 {
     <div class="empty">
-        <p>Ask about the week, a message from school or the next match. Answers come from the data synced on the family computer.</p>
+        <p>@Text["Empty"]</p>
         <div class="examples">
-            @foreach (string example in Examples)
+            @foreach (string example in Examples.Select(key => Text[key].Value))
             {
                 <button type="button" class="example" disabled="@(!CanAsk)" @onclick="() => AskExampleAsync(example)">@example</button>
             }
@@ -36,7 +37,7 @@
 }
 else
 {
-    <section class="conversation" aria-label="Conversation" aria-live="polite">
+    <section class="conversation" aria-label="@Text["Conversation"]" aria-live="polite">
         @foreach (Entry entry in _entries)
         {
             @switch (entry.Kind)
@@ -77,7 +78,7 @@ else
         }
         @if (_busy && _pending is null && _entries[^1].Kind != EntryKind.Assistant)
         {
-            <div class="step" role="status">Thinking…</div>
+            <div class="step" role="status">@Text["Thinking"]</div>
         }
 
         @if (_pending is Pending pending)
@@ -85,7 +86,7 @@ else
             <div class="approval" role="alertdialog" aria-labelledby="approval-title">
                 <div class="approval-title">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A4510" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg>
-                    <div id="approval-title">Allow @Readable(pending.Approval.ToolName)?</div>
+                    <div id="approval-title">@Text["Allow", Readable(pending.Approval.ToolName)]</div>
                 </div>
                 @if (pending.Approval.Arguments.Count > 0)
                 {
@@ -97,10 +98,10 @@ else
                         }
                     </div>
                 }
-                <div class="approval-note">Nothing is done until you say yes.</div>
+                <div class="approval-note">@Text["NothingUntilYes"]</div>
                 <div class="approval-actions">
-                    <button type="button" class="primary" @onclick="() => pending.Answer.TrySetResult(true)">Yes, do it</button>
-                    <button type="button" class="secondary" @onclick="() => pending.Answer.TrySetResult(false)">No</button>
+                    <button type="button" class="primary" @onclick="() => pending.Answer.TrySetResult(true)">@Text["Yes"]</button>
+                    <button type="button" class="secondary" @onclick="() => pending.Answer.TrySetResult(false)">@Text["No"]</button>
                 </div>
             </div>
         }
@@ -109,22 +110,23 @@ else
 
 <div class="ask-area">
     <form class="ask @(CanAsk ? null : "off")" @onsubmit="SendAsync">
-        <label for="chat-question" class="sr-only">Ask the assistant</label>
+        <label for="chat-question" class="sr-only">@Text["AskLabel"]</label>
         <textarea id="chat-question" rows="2" data-send-on-enter placeholder="@Placeholder" disabled="@(!CanAsk)"
                   @bind="_question" @bind:event="oninput"></textarea>
         <button type="submit" class="send" disabled="@(!CanAsk || string.IsNullOrWhiteSpace(_question))">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-            Send
+            @Text["Send"]
         </button>
     </form>
     @if (!Access.Change)
     {
-        <p class="note">On this device the assistant can look things up, but not sign up or change calendars.</p>
+        <p class="note">@Text["ReadOnly"]</p>
     }
 </div>
 
 @code {
-    private static readonly string[] Examples = ["What’s on this week?", "What did the school write about the trip?", "When is the next match?"];
+    // The keys of the example questions, asked in the screens' language.
+    private static readonly string[] Examples = ["ExampleWeek", "ExampleTrip", "ExampleMatch"];
 
     // Short, so a machine that is off doesn't keep the screen waiting.
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(3) };
@@ -178,7 +180,7 @@ else
 
     private bool CanAsk => !Unavailable && !_busy;
 
-    private string Placeholder => Unavailable ? "The assistant is unavailable" : "Ask about Aula, KampKlar and your calendars";
+    private string Placeholder => Text[Unavailable ? "Unavailable" : "AskPlaceholder"];
 
     protected override Task OnInitializedAsync() => CheckServerAsync();
 
@@ -204,9 +206,9 @@ else
             Error error => error.Message,
             List<string> models => settings.Model switch
             {
-                null => "No model is picked.",
+                null => Text["NoModel"].Value,
                 string model when models.Contains(model) => null,
-                string model => $"{settings.Endpoint} doesn't list the model {model}.",
+                string model => Text["ModelNotListed", settings.Endpoint, model].Value,
             },
         };
 
@@ -319,7 +321,7 @@ else
         await InvokeAsync(() =>
         {
             _pending = null;
-            _entries.Add(yes ? new Entry(EntryKind.Yes, "You said yes.") : new Entry(EntryKind.No, "You said no. Nothing was sent."));
+            _entries.Add(yes ? new Entry(EntryKind.Yes, Text["SaidYes"]) : new Entry(EntryKind.No, Text["SaidNo"]));
             StateHasChanged();
         });
         return yes;

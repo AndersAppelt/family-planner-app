@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Heading" xml:space="preserve">
+    <value>Family members</value>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>The people in the family. Calendars, and later todos, are made for each member.</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Add member</value>
+  </data>
+  <data name="NewMember" xml:space="preserve">
+    <value>New member</value>
+  </data>
+  <data name="OneSuggestion" xml:space="preserve">
+    <value>1 link suggested from the synced data is waiting for you to confirm.</value>
+  </data>
+  <data name="SomeSuggestions" xml:space="preserve">
+    <value>{0} links suggested from the synced data are waiting for you to confirm.</value>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>No members yet. Add the first one.</value>
+  </data>
+  <data name="MembersLabel" xml:space="preserve">
+    <value>Members</value>
+  </data>
+  <data name="MemberLabel" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Birthday" xml:space="preserve">
+    <value>Birthday</value>
+  </data>
+  <data name="InFamilyAs" xml:space="preserve">
+    <value>In the family as</value>
+  </data>
+  <data name="Parent" xml:space="preserve">
+    <value>Parent</value>
+  </data>
+  <data name="Child" xml:space="preserve">
+    <value>Child</value>
+  </data>
+  <data name="Colour" xml:space="preserve">
+    <value>Colour</value>
+  </data>
+  <data name="Blue" xml:space="preserve">
+    <value>Blue</value>
+  </data>
+  <data name="Green" xml:space="preserve">
+    <value>Green</value>
+  </data>
+  <data name="Purple" xml:space="preserve">
+    <value>Purple</value>
+  </data>
+  <data name="Orange" xml:space="preserve">
+    <value>Orange</value>
+  </data>
+  <data name="Red" xml:space="preserve">
+    <value>Red</value>
+  </data>
+  <data name="Teal" xml:space="preserve">
+    <value>Teal</value>
+  </data>
+  <data name="ColourNote" xml:space="preserve">
+    <value>Used for this member’s events in calendars and the week.</value>
+  </data>
+  <data name="InApps" xml:space="preserve">
+    <value>In the family’s apps</value>
+  </data>
+  <data name="NoCalendar" xml:space="preserve">
+    <value>No calendar chosen</value>
+  </data>
+  <data name="NotFoundIn" xml:space="preserve">
+    <value>Not found in {0}</value>
+  </data>
+  <data name="Suggested" xml:space="preserve">
+    <value>Suggested</value>
+  </data>
+  <data name="Linked" xml:space="preserve">
+    <value>Linked</value>
+  </data>
+  <data name="NotLinked" xml:space="preserve">
+    <value>Not linked</value>
+  </data>
+  <data name="Confirm" xml:space="preserve">
+    <value>Confirm</value>
+  </data>
+  <data name="AppFor" xml:space="preserve">
+    <value>{0} for {1}</value>
+  </data>
+  <data name="Choose" xml:space="preserve">
+    <value>Choose…</value>
+  </data>
+  <data name="Change" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="PeopleProblem" xml:space="preserve">
+    <value>Couldn’t read the people in {0}: {1}</value>
+  </data>
+  <data name="SuggestionsNote" xml:space="preserve">
+    <value>Suggestions come from the names in the synced data. Nothing is linked until you confirm it.</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Remove {0} from the family</value>
+  </data>
+  <data name="OneToConfirm" xml:space="preserve">
+    <value>1 link to confirm</value>
+  </data>
+  <data name="SomeToConfirm" xml:space="preserve">
+    <value>{0} links to confirm</value>
+  </data>
+  <data name="LinkedTo" xml:space="preserve">
+    <value>Linked: {0}</value>
+  </data>
+  <data name="NotLinkedYet" xml:space="preserve">
+    <value>Not linked yet</value>
+  </data>
+  <data name="Years" xml:space="preserve">
+    <value>{0} · {1} years</value>
+  </data>
+</root>

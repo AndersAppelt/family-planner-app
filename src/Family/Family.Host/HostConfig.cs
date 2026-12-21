@@ -8,15 +8,18 @@ namespace Family.Host;
 
 /// <summary>
 /// The host's settings in config.json in the data folder: which built-in connectors are turned on, the assistant
-/// chat's endpoint and model, the token AI apps send to the MCP server over HTTP, and whether the family host is open
-/// to the home network:
-/// <code>{ "connectors": { "outlook": false }, "assistant": { "endpoint": "http://localhost:1234/v1", "model": "chat-9b" }, "mcp": { "token": "..." }, "host": { "network": true } }</code>
+/// chat's endpoint and model, the token AI apps send to the MCP server over HTTP, whether the family host is open
+/// to the home network, the language of the family's screens, and whether each workflow acts on its own or proposes:
+/// <code>{ "connectors": { "outlook": false }, "assistant": { "endpoint": "http://localhost:1234/v1", "model": "chat-9b" }, "mcp": { "token": "..." }, "host": { "network": true }, "ui": { "language": "da" }, "workflows": { "kampklar-missing-from-calendar": "propose" } }</code>
 /// A connector that isn't named is on, and so is every connector when the file is missing. Writing one section keeps
-/// the others.
+/// the others, and so does every section and property this build doesn't know, which a newer build may have written.
 /// </summary>
 public static class HostConfig
 {
     public const string FileName = "config.json";
+
+    /// <summary>The languages the family's screens can be shown in; the first is the default.</summary>
+    public static readonly string[] Languages = ["en", "da"];
 
     private static readonly JsonSerializerOptions Indented = new(JsonSerializerOptions.Web)
     {
@@ -24,13 +27,40 @@ public static class HostConfig
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     };
 
-    private sealed record Settings(Dictionary<string, bool>? Connectors, StoredAssistant? Assistant, StoredMcp? Mcp, StoredHost? Host);
+    private const string Act = "act";
 
-    private sealed record StoredAssistant(string? Endpoint, string? Model);
+    private const string Propose = "propose";
 
-    private sealed record StoredMcp(string? Token);
+    private sealed record Settings(Dictionary<string, bool>? Connectors, StoredAssistant? Assistant, StoredMcp? Mcp, StoredHost? Host, StoredUi? Ui,
+        Dictionary<string, string>? Workflows = null)
+    {
+        [JsonExtensionData]
+        public Dictionary<string, JsonElement>? Unknown { get; init; }
+    }
 
-    private sealed record StoredHost(bool? Network);
+    private sealed record StoredAssistant(string? Endpoint, string? Model)
+    {
+        [JsonExtensionData]
+        public Dictionary<string, JsonElement>? Unknown { get; init; }
+    }
+
+    private sealed record StoredMcp(string? Token)
+    {
+        [JsonExtensionData]
+        public Dictionary<string, JsonElement>? Unknown { get; init; }
+    }
+
+    private sealed record StoredHost(bool? Network)
+    {
+        [JsonExtensionData]
+        public Dictionary<string, JsonElement>? Unknown { get; init; }
+    }
+
+    private sealed record StoredUi(string? Language)
+    {
+        [JsonExtensionData]
+        public Dictionary<string, JsonElement>? Unknown { get; init; }
+    }
 
     /// <summary>The connectors that config.json leaves on, in their own order.</summary>
     public static Result<IConnector[]> EnabledConnectors(string configPath, IConnector[] connectors) =>
@@ -82,7 +112,7 @@ public static class HostConfig
             (Error error, _) => error,
             (_, Error error) => error,
             (AssistantSettings assistant, Settings settings) =>
-                WriteSettings(configPath, settings with { Assistant = new StoredAssistant(assistant.Endpoint.ToString(), assistant.Model) }) switch
+                WriteSettings(configPath, settings with { Assistant = new StoredAssistant(assistant.Endpoint.ToString(), assistant.Model) { Unknown = settings.Assistant?.Unknown } }) switch
                 {
                     Error error => error,
                     Settings => assistant,
@@ -117,17 +147,78 @@ public static class HostConfig
         ReadSettings(configPath) switch
         {
             Error error => error,
-            Settings settings => WriteSettings(configPath, settings with { Host = new StoredHost(network) }) switch
+            Settings settings => WriteSettings(configPath, settings with { Host = new StoredHost(network) { Unknown = settings.Host?.Unknown } }) switch
             {
                 Error error => error,
                 Settings => network,
             },
         };
 
+    /// <summary>The language of the family's screens, such as "da"; English when config.json doesn't say.</summary>
+    public static Result<string> Language(string configPath) =>
+        ReadSettings(configPath) switch
+        {
+            Error error => error,
+            Settings { Ui.Language: string language } when !Languages.Contains(language) =>
+                new Error("family.invalid_config", $"{configPath} names an unknown language: {language}. Known: {string.Join(", ", Languages)}."),
+            Settings settings => settings.Ui?.Language ?? Languages[0],
+        };
+
+    /// <summary>
+    /// Saves the language of the family's screens, keeping the other settings; refuses an unknown language, and a file
+    /// it can't read rather than writing over it.
+    /// </summary>
+    public static Result<string> SetLanguage(string configPath, string language)
+    {
+        if (!Languages.Contains(language))
+        {
+            return new Error("family.unknown_language", $"There is no language named {language}. Known: {string.Join(", ", Languages)}.");
+        }
+
+        return ReadSettings(configPath) switch
+        {
+            Error error => error,
+            Settings settings => WriteSettings(configPath, settings with { Ui = new StoredUi(language) { Unknown = settings.Ui?.Unknown } }) switch
+            {
+                Error error => error,
+                Settings => language,
+            },
+        };
+    }
+
+    /// <summary>
+    /// Whether <paramref name="workflow"/> acts on its own (true) or only proposes; it acts when config.json doesn't say
+    /// (docs/features/workflow-calendar-act.md). A value other than act or propose is an invalid file.
+    /// </summary>
+    public static Result<bool> Acts(string configPath, string workflow) =>
+        ReadSettings(configPath) switch
+        {
+            Error error => error,
+            Settings settings => (settings.Workflows ?? []).GetValueOrDefault(workflow, Act) switch
+            {
+                Act => true,
+                Propose => false,
+                string other => new Error("family.invalid_config", $"{configPath} sets workflow {workflow} to \"{other}\"; use \"act\" or \"propose\"."),
+            },
+        };
+
+    /// <summary>Lets <paramref name="workflow"/> act on its own or only propose, keeping the other settings.</summary>
+    public static Result<bool> SetActs(string configPath, string workflow, bool acts) =>
+        ReadSettings(configPath) switch
+        {
+            Error error => error,
+            Settings settings => WriteSettings(configPath,
+                settings with { Workflows = new Dictionary<string, string>(settings.Workflows ?? []) { [workflow] = acts ? Act : Propose } }) switch
+            {
+                Error error => error,
+                Settings => acts,
+            },
+        };
+
     private static Result<string> NewMcpToken(string configPath, Settings settings)
     {
         string token = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
-        return WriteSettings(configPath, settings with { Mcp = new StoredMcp(token) }) switch
+        return WriteSettings(configPath, settings with { Mcp = new StoredMcp(token) { Unknown = settings.Mcp?.Unknown } }) switch
         {
             Error error => error,
             Settings => token,
@@ -176,12 +267,12 @@ public static class HostConfig
     {
         if (!File.Exists(configPath))
         {
-            return new Settings(null, null, null, null);
+            return new Settings(null, null, null, null, null);
         }
 
         try
         {
-            return JsonSerializer.Deserialize<Settings>(File.ReadAllText(configPath), JsonSerializerOptions.Web) ?? new Settings(null, null, null, null);
+            return JsonSerializer.Deserialize<Settings>(File.ReadAllText(configPath), JsonSerializerOptions.Web) ?? new Settings(null, null, null, null, null);
         }
         catch (Exception exception) when (exception is JsonException or IOException or UnauthorizedAccessException)
         {

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Family.Core;
 using Outlook.Client;
 
@@ -9,9 +10,10 @@ namespace Family.Host;
 /// sign-in themselves, through <see cref="SignInAsync"/>. It remembers each connector's last successful sync in memory,
 /// for as long as the app runs. One operation at a time: a second sync is refused while one runs, and a sync skips a
 /// connector that is being signed in to. One instance is shared by the host's schedule (<see cref="RunScheduleAsync(CancellationToken)"/>)
-/// and every open page, which learn of each sync through <see cref="SyncStarted"/> and <see cref="Synced"/>.
+/// and every open page, which learn of each sync through <see cref="SyncStarted"/> and <see cref="Synced"/>. With
+/// <paramref name="mcpEndpoint"/>, the host's own family MCP server, workflows that act on their own call their tools there.
 /// </summary>
-public sealed class AppSync(string configPath, IConnector[] connectors, TimeProvider timeProvider)
+public sealed class AppSync(string configPath, IConnector[] connectors, TimeProvider timeProvider, Uri? mcpEndpoint = null)
 {
     /// <summary>How often the app syncs while it runs.</summary>
     public static readonly TimeSpan Interval = TimeSpan.FromMinutes(30);
@@ -170,17 +172,34 @@ public sealed class AppSync(string configPath, IConnector[] connectors, TimeProv
         switch (result)
         {
             case ConnectorStatus[] states:
+                // The blocks are written in the family's language; an async method's culture ends with it.
+                CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(
+                    HostConfig.Language(configPath) switch
+                    {
+                        string language => language,
+                        Error => HostConfig.Languages[0], // an invalid config.json shows on the admin screen
+                    });
                 // best effort: Today keeps the last alerts, and the header still names the connector
                 _ = SignInAlerts.Write(DatabasePath, states, timeProvider);
                 // best effort: Today keeps the last items, and KampKlar's tools still list what needs an answer
                 _ = KampKlarNeedsAnswer.Write(DatabasePath, states, timeProvider);
-                // best effort: Today keeps the last proposals, and the kampklar_calendar prompt still fills the calendar
-                _ = await KampKlarMissingFromCalendar.WriteAsync(DatabasePath, states, ReadAssistantCalendarAsync, timeProvider, cancellationToken);
+                // best effort: Today keeps the last proposals, and the next sync tries again
+                _ = await KampKlarMissingFromCalendar.WriteAsync(DatabasePath, states, ReadAssistantCalendarAsync,
+                    Approver(KampKlarMissingFromCalendar.Workflow), timeProvider, cancellationToken);
                 break;
             case Error:
                 break; // the states weren't read, so the blocks stay as they were
         }
     }
+
+    // Null, so the workflow only proposes, when it is set to propose, config.json can't be read or there's no endpoint.
+    private Func<Block, BlockAction, CancellationToken, Task<Result<string>>>? Approver(string workflow) =>
+        (mcpEndpoint, HostConfig.Acts(configPath, workflow), HostConfig.McpToken(configPath)) switch
+        {
+            (Uri endpoint, true, string token) => (block, action, cancellationToken) =>
+                BlockActions.ApproveAsync(DatabasePath, endpoint, token, block, action, timeProvider, cancellationToken),
+            (null, _, _) or (_, false, _) or (_, Error, _) or (_, _, Error) => null,
+        };
 
     private Task<Result<List<CalendarEvent>>> ReadAssistantCalendarAsync(DateTimeOffset start, DateTimeOffset end,
         CancellationToken cancellationToken) =>
