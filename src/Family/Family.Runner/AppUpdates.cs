@@ -1,4 +1,5 @@
 using Family.Core;
+using Family.Host;
 using Velopack;
 using Velopack.Exceptions;
 using Velopack.Sources;
@@ -17,16 +18,28 @@ internal sealed record UpdateCheck(UpdateManager? Manager, UpdateInfo? Update)
 /// <summary>
 /// Looks for a newer release of the installed app in the public releases repository, without a token, and installs it.
 /// A dev build never looks: Velopack didn't install it, so it can't update it (docs/features/github-releases.md,
-/// docs/features/public-releases.md).
+/// docs/features/public-releases.md). Beta releases count only when config.json turns them on
+/// (docs/features/beta-releases.md).
 /// </summary>
 internal static class AppUpdates
 {
     internal const string Repository = "https://github.com/AndersAppelt/family-planner-app";
 
-    public static async Task<Result<UpdateCheck>> CheckAsync() =>
+    public static async Task<Result<UpdateCheck>> CheckAsync(string configPath) =>
         AppInstance.Current.Version == AppInstance.DevelopmentBuild
             ? new UpdateCheck(null, null)
-            : await CheckAsync(new UpdateManager(new GithubSource(Repository, accessToken: null, prerelease: false)));
+            : Source(configPath) switch
+            {
+                Error error => error,
+                GithubSource source => await CheckAsync(new UpdateManager(source)),
+            };
+
+    internal static Result<GithubSource> Source(string configPath) =>
+        HostConfig.Betas(configPath) switch
+        {
+            Error error => error,
+            bool betas => new GithubSource(Repository, accessToken: null, prerelease: betas),
+        };
 
     internal static async Task<Result<UpdateCheck>> CheckAsync(UpdateManager manager)
     {

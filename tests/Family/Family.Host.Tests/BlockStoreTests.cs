@@ -193,6 +193,19 @@ public sealed class BlockStoreTests
     }
 
     [Test]
+    public void ReceiptsAreLatestDoneFirstAndLeaveAfterSevenDays()
+    {
+        DateTimeOffset now = new(2026, 12, 22, 8, 0, 0, TimeSpan.Zero);
+        AddReceipt("too-old", now.AddDays(-7).AddMinutes(-1), at: now.AddDays(1));
+        AddReceipt("first", now.AddDays(-6), at: now.AddDays(1));
+        AddReceipt("latest", now.AddDays(-1), at: now.AddDays(9));
+        using BlockStore store = Open(now);
+        _ = Value(store.Replace("sign-in", [Alert("soon", "Soon") with { At = now.AddDays(20) }])); // none closed
+
+        Assert.That(Value(store.OpenBlocks()).Select(block => block.Key), Is.EqualTo(new[] { "soon", "latest", "first" }));
+    }
+
+    [Test]
     public void ANewerSchemaIsRefused()
     {
         using (BlockStore store = Open())
@@ -226,7 +239,13 @@ public sealed class BlockStoreTests
     private static Block Alert(string key, string title) =>
         new("sign-in", key, BlockType.Alert, BlockState.Open, title, "Sign in on the family computer.");
 
-    private BlockStore Open() => BlockStore.Open(DatabasePath) switch
+    private void AddReceipt(string key, DateTimeOffset doneAt, DateTimeOffset at)
+    {
+        using BlockStore store = Open(doneAt);
+        _ = Value(store.Add(new Block("receipts", key, BlockType.Receipt, BlockState.Open, key, "Added.", at))); // adds it
+    }
+
+    private BlockStore Open(DateTimeOffset? now = null) => BlockStore.Open(DatabasePath, now is DateTimeOffset time ? new FixedTime(time) : null) switch
     {
         BlockStore store => store,
         Error error => throw new AssertionException(error.Message),
@@ -237,4 +256,9 @@ public sealed class BlockStoreTests
         T value => value,
         Error error => throw new AssertionException(error.Message),
     };
+
+    private sealed class FixedTime(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
 }

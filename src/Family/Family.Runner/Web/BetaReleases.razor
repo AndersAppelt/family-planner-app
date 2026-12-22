@@ -1,0 +1,58 @@
+@using Family.Core
+@using Family.Host
+@inject AppSync Sync
+@inject NavigationManager Navigation
+@inject IStringLocalizer<BetaReleases> Text
+@* Whether the header offers beta releases too (docs/features/beta-releases.md). *@
+
+<section aria-labelledby="beta-releases-heading">
+    <h2 id="beta-releases-heading">@Text["Heading"]</h2>
+    <div class="card">
+        <div class="footer">
+            <div>
+                <div class="name">@Text["Offer"]</div>
+                <div class="note">@Text["OfferNote"]</div>
+            </div>
+            <button type="button" class="switch" aria-pressed="@(_betas ? "true" : "false")" aria-label="@Text["Heading"]"
+                    disabled="@(!_read)" @onclick="Toggle">
+                <span class="track"><span class="knob"></span></span>
+            </button>
+        </div>
+        @if (_error is not null)
+        {
+            <div class="status problem" role="alert">@_error</div>
+        }
+    </div>
+</section>
+
+@code {
+    private bool _betas;
+
+    // False when config.json couldn't be read, so the switch doesn't offer to write over it.
+    private bool _read;
+
+    private string? _error;
+
+    protected override void OnInitialized() => Show(HostConfig.Betas(Sync.ConfigPath));
+
+    private void Show(Result<bool> read) =>
+        (_betas, _read, _error) = read switch
+        {
+            bool betas => (betas, true, null),
+            Error error => (false, false, error.Message),
+        };
+
+    private void Toggle() =>
+        _error = HostConfig.SetBetas(Sync.ConfigPath, !_betas) switch
+        {
+            bool => Reload(),
+            Error error => error.Message,
+        };
+
+    // The header looks for updates when the page opens, so this opens it again.
+    private string? Reload()
+    {
+        Navigation.NavigateTo(Navigation.Uri, forceLoad: true);
+        return null;
+    }
+}

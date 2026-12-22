@@ -9,8 +9,9 @@ namespace Family.Host;
 /// <summary>
 /// The host's settings in config.json in the data folder: which built-in connectors are turned on, the assistant
 /// chat's endpoint and model, the token AI apps send to the MCP server over HTTP, whether the family host is open
-/// to the home network, the language of the family's screens, and whether each workflow acts on its own or proposes:
-/// <code>{ "connectors": { "outlook": false }, "assistant": { "endpoint": "http://localhost:1234/v1", "model": "chat-9b" }, "mcp": { "token": "..." }, "host": { "network": true }, "ui": { "language": "da" }, "workflows": { "kampklar-missing-from-calendar": "propose" } }</code>
+/// to the home network, the language of the family's screens, whether each workflow acts on its own or proposes, and
+/// whether the app offers beta releases:
+/// <code>{ "connectors": { "outlook": false }, "assistant": { "endpoint": "http://localhost:1234/v1", "model": "chat-9b" }, "mcp": { "token": "..." }, "host": { "network": true }, "ui": { "language": "da" }, "workflows": { "kampklar-missing-from-calendar": "propose" }, "updates": { "beta": true } }</code>
 /// A connector that isn't named is on, and so is every connector when the file is missing. Writing one section keeps
 /// the others, and so does every section and property this build doesn't know, which a newer build may have written.
 /// </summary>
@@ -32,7 +33,7 @@ public static class HostConfig
     private const string Propose = "propose";
 
     private sealed record Settings(Dictionary<string, bool>? Connectors, StoredAssistant? Assistant, StoredMcp? Mcp, StoredHost? Host, StoredUi? Ui,
-        Dictionary<string, string>? Workflows = null)
+        Dictionary<string, string>? Workflows = null, StoredUpdates? Updates = null)
     {
         [JsonExtensionData]
         public Dictionary<string, JsonElement>? Unknown { get; init; }
@@ -57,6 +58,12 @@ public static class HostConfig
     }
 
     private sealed record StoredUi(string? Language)
+    {
+        [JsonExtensionData]
+        public Dictionary<string, JsonElement>? Unknown { get; init; }
+    }
+
+    private sealed record StoredUpdates(bool? Beta)
     {
         [JsonExtensionData]
         public Dictionary<string, JsonElement>? Unknown { get; init; }
@@ -212,6 +219,28 @@ public static class HostConfig
             {
                 Error error => error,
                 Settings => acts,
+            },
+        };
+
+    /// <summary>Whether the app offers beta releases too (docs/features/beta-releases.md); off when config.json doesn't say.</summary>
+    public static Result<bool> Betas(string configPath) =>
+        ReadSettings(configPath) switch
+        {
+            Error error => error,
+            Settings settings => settings.Updates?.Beta ?? false,
+        };
+
+    /// <summary>
+    /// Turns beta releases on or off, keeping the other settings; refuses a file it can't read rather than writing over it.
+    /// </summary>
+    public static Result<bool> SetBetas(string configPath, bool betas) =>
+        ReadSettings(configPath) switch
+        {
+            Error error => error,
+            Settings settings => WriteSettings(configPath, settings with { Updates = new StoredUpdates(betas) { Unknown = settings.Updates?.Unknown } }) switch
+            {
+                Error error => error,
+                Settings => betas,
             },
         };
 

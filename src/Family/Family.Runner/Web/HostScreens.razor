@@ -107,6 +107,7 @@
             </div>
             <HomeNetwork />
             <LanguagePicker />
+            <BetaReleases />
             <Devices Shown="@(_page == Page.Devices)" />
         </main>
     }
@@ -130,7 +131,7 @@
     // Each time the admin system opens, so nothing runs in the background; a dev build never looks.
     protected override async Task OnInitializedAsync()
     {
-        Result<UpdateCheck> check = await AppUpdates.CheckAsync();
+        Result<UpdateCheck> check = await AppUpdates.CheckAsync(Sync.ConfigPath);
         _updateNotice = AppUpdates.Notice(check);
         _update = check switch
         {

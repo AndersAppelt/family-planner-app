@@ -47,6 +47,9 @@ public sealed record Block(string Workflow, string Key, BlockType Type, BlockSta
 /// </summary>
 public sealed class BlockStore : IDisposable
 {
+    /// <summary>How many days a receipt counts as open after the action ran; then it is only kept in the file.</summary>
+    public const int ReceiptDays = 7;
+
     private const int SchemaVersion = 2;
 
     private readonly SqliteConnection _connection;
@@ -258,16 +261,22 @@ public sealed class BlockStore : IDisposable
         }
     }
 
-    /// <summary>Every open block, soonest first; those without a time last, newest first.</summary>
+    /// <summary>
+    /// Every open block, soonest first; those without a time last, newest first. Receipts from the last
+    /// <see cref="ReceiptDays"/> days are among the last, whatever their time: it says when the activity is, not when it was done.
+    /// </summary>
     public Result<Block[]> OpenBlocks()
     {
         try
         {
             using SqliteCommand command = _connection.CreateCommand();
             command.CommandText = """
-                SELECT workflow, key, type, title, text, at, actions FROM blocks WHERE state = 'open'
-                ORDER BY at IS NULL, at, updated_at DESC
+                SELECT workflow, key, type, title, text, at, actions FROM blocks
+                WHERE state = 'open' AND (type <> 'receipt' OR updated_at >= $receiptsFrom)
+                ORDER BY iif(type = 'receipt', NULL, at) NULLS LAST, updated_at DESC
                 """;
+            _ = command.Parameters.AddWithValue("$receiptsFrom",
+                _timeProvider.GetUtcNow().AddDays(-ReceiptDays).ToString("O", CultureInfo.InvariantCulture)); // returns the parameter
             using SqliteDataReader reader = command.ExecuteReader();
             List<Block> blocks = [];
             while (reader.Read())

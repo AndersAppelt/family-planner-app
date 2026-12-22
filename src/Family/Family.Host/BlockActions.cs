@@ -94,7 +94,7 @@ public static class BlockActions
     }
 
     internal static Block Receipt(Block block, BlockAction action, string text) =>
-        new(ReceiptsWorkflow, $"{block.Workflow}:{block.Key}", BlockType.Receipt, BlockState.Open, $"{action.Label}: {block.Title}", text);
+        new(ReceiptsWorkflow, $"{block.Workflow}:{block.Key}", BlockType.Receipt, BlockState.Open, $"{action.Label}: {block.Title}", text, block.At);
 
     // Null when the arguments aren't a JSON object. JsonElement values go to the server as they are.
     internal static Dictionary<string, object?>? Arguments(BlockAction action)

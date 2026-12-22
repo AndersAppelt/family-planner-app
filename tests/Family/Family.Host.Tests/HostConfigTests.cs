@@ -210,7 +210,7 @@ public sealed class HostConfigTests
     {
         File.WriteAllText(ConfigPath, """
             { "workflows": { "a-workflow": "propose" }, "assistant": { "model": "a-model", "temperature": 0.5 },
-              "mcp": { "scopes": ["read"] }, "host": { "port": 9000 }, "ui": { "theme": "dark" } }
+              "mcp": { "scopes": ["read"] }, "host": { "port": 9000 }, "ui": { "theme": "dark" }, "updates": { "token": "old" } }
             """);
 
         _ = Names(HostConfig.SetEnabled(ConfigPath, Connectors, "Aula", false));
@@ -218,6 +218,7 @@ public sealed class HostConfigTests
         _ = Token(HostConfig.McpToken(ConfigPath));
         _ = Network(HostConfig.SetNetwork(ConfigPath, true));
         _ = Language(HostConfig.SetLanguage(ConfigPath, "da"));
+        _ = Network(HostConfig.SetBetas(ConfigPath, true));
 
         using JsonDocument saved = JsonDocument.Parse(File.ReadAllText(ConfigPath));
         JsonElement root = saved.RootElement;
@@ -228,6 +229,7 @@ public sealed class HostConfigTests
             Assert.That(root.GetProperty("mcp").GetProperty("scopes")[0].GetString(), Is.EqualTo("read"));
             Assert.That(root.GetProperty("host").GetProperty("port").GetInt32(), Is.EqualTo(9000));
             Assert.That(root.GetProperty("ui").GetProperty("theme").GetString(), Is.EqualTo("dark"));
+            Assert.That(root.GetProperty("updates").GetProperty("token").GetString(), Is.EqualTo("old"));
         });
     }
 
@@ -273,6 +275,41 @@ public sealed class HostConfigTests
         _ = Names(HostConfig.SetEnabled(ConfigPath, Connectors, "Aula", false));
 
         Assert.That(Network(HostConfig.Network(ConfigPath)), Is.True);
+    }
+
+    [Test]
+    public void Betas_NoFile_AreOff() =>
+        Assert.That(Network(HostConfig.Betas(ConfigPath)), Is.False);
+
+    [Test]
+    public void SetBetas_IsReadBack_AndKeepsTheOtherSettings()
+    {
+        _ = Network(HostConfig.SetNetwork(ConfigPath, true));
+
+        bool betas = Network(HostConfig.SetBetas(ConfigPath, true));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(betas, Is.True);
+            Assert.That(Network(HostConfig.Betas(ConfigPath)), Is.True);
+            Assert.That(Network(HostConfig.Network(ConfigPath)), Is.True);
+        });
+    }
+
+    [Test]
+    public void SetBetas_InvalidFile_IsAnErrorAndLeavesTheFile()
+    {
+        File.WriteAllText(ConfigPath, "{ not json");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(HostConfig.SetBetas(ConfigPath, true) switch
+            {
+                bool betas => $"no error but {betas}",
+                Error error => error.Code,
+            }, Is.EqualTo("family.invalid_config"));
+            Assert.That(File.ReadAllText(ConfigPath), Is.EqualTo("{ not json"));
+        });
     }
 
     [Test]

@@ -5,8 +5,9 @@
 @inject AppSync Sync
 @inject IStringLocalizer<Today> Text
 @* The companion's Today list (docs/features/workflows-mvp.md): the workflows' open blocks, soonest first. Live, so it
-   follows each sync, which writes the blocks before it tells the pages. Proposals and receipts get their buttons only
-   on a device that may change things (a parent's); approving runs the proposal's tool call (BlockActions). *@
+   follows each sync, which writes the blocks before it tells the pages. Proposals get their buttons only on a device that
+   may change things (a parent's); approving runs the proposal's tool call (BlockActions). Receipts, what has been done,
+   are folded into one line below (docs/features/today-overview.md). *@
 
 <section class="today" aria-labelledby="today-heading">
     <h2 id="today-heading">@Text["Heading"]</h2>
@@ -18,14 +19,14 @@
     {
         <p class="problem" role="alert">@problem</p>
     }
-    else if (_blocks.Length == 0)
+    else if (_needsYou.Length == 0)
     {
         <p class="empty">@Text["NothingNeedsYou"]</p>
     }
     else
     {
         <ul>
-            @foreach (Block block in _blocks)
+            @foreach (Block block in _needsYou)
             {
                 <li class="block @block.Type.ToString().ToLowerInvariant()">
                     <span class="title">@block.Title</span>
@@ -34,7 +35,7 @@
                         <span class="when">@When(at)</span>
                     }
                     <span class="text">@block.Text</span>
-                    @if (CanAct && block.Type is BlockType.Proposal or BlockType.Receipt)
+                    @if (CanAct && block.Type is BlockType.Proposal)
                     {
                         <div class="actions">
                             @foreach (BlockAction action in block.Actions ?? [])
@@ -48,6 +49,24 @@
             }
         </ul>
     }
+    @if (_problem is null && _done.Length > 0)
+    {
+        <details>
+            <summary>@Text["Done", _done.Length, BlockStore.ReceiptDays]</summary>
+            <ul class="done">
+                @foreach (Block block in _done)
+                {
+                    <li>
+                        <span>@block.Title</span>
+                        @if (block.At is DateTimeOffset at)
+                        {
+                            <span class="at">@When(at)</span>
+                        }
+                    </li>
+                }
+            </ul>
+        </details>
+    }
 </section>
 
 @code {
@@ -58,11 +77,14 @@
     // The family's time, as the workflows write it (KampKlarNeedsAnswer), whatever the host computer is set to.
     private static readonly TimeZoneInfo DanishTime = TimeZoneInfo.FindSystemTimeZoneById("Europe/Copenhagen");
 
-    private Block[] _blocks = [];
+    private Block[] _needsYou = [];
+
+    // The receipts of the last days, latest first.
+    private Block[] _done = [];
 
     private string? _problem;
 
-    // Why the last approval did nothing; a successful one leaves a receipt in the list instead.
+    // Why the last approval did nothing; a successful one leaves a receipt among the done ones instead.
     private string? _actionProblem;
 
     private bool _running;
@@ -96,10 +118,11 @@
     }
 
     private void Show(Result<Block[]> result) =>
-        (_blocks, _problem) = result switch
+        (_needsYou, _done, _problem) = result switch
         {
-            Block[] blocks => (blocks, null),
-            Error error => (_blocks, error.Message),
+            Block[] blocks => ([.. blocks.Where(block => block.Type is not BlockType.Receipt)],
+                [.. blocks.Where(block => block.Type is BlockType.Receipt)], null),
+            Error error => (_needsYou, _done, error.Message),
         };
 
     private async Task ApproveAsync(Block block, BlockAction action)

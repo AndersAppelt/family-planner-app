@@ -1,4 +1,5 @@
 using Family.Core;
+using Family.Host;
 using Velopack;
 using Velopack.Locators;
 using Velopack.Logging;
@@ -10,6 +11,8 @@ namespace Family.Runner.Tests;
 public class AppUpdatesTests
 {
     private string _packages = null!;
+
+    private string ConfigPath => Path.Combine(_packages, HostConfig.FileName);
 
     [SetUp]
     public void SetUp() => _packages = Directory.CreateTempSubdirectory("app-updates-tests").FullName;
@@ -41,9 +44,32 @@ public class AppUpdatesTests
         Assert.That(AppUpdates.Notice(check), Is.EqualTo("Could not look for a new version on GitHub: Response status code does not indicate success: 401 (Unauthorized)."));
     }
 
+    [TestCase("{}", "only releases")]
+    [TestCase("""{ "updates": { "beta": false } }""", "only releases")]
+    [TestCase("""{ "updates": { "beta": true } }""", "betas too")]
+    [TestCase("{ not json", "family.invalid_config")]
+    public void BetasCountOnlyWhenTurnedOn(string json, string expected)
+    {
+        File.WriteAllText(ConfigPath, json);
+
+        Assert.That(AppUpdates.Source(ConfigPath) switch
+        {
+            GithubSource source => source.Prerelease ? "betas too" : "only releases",
+            Error error => error.Code,
+        }, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public async Task TheReleaseIsNewerThanItsBeta()
+    {
+        Result<UpdateCheck> check = await AppUpdates.CheckAsync(Installed("0.1.0-beta.2", new Releases("0.1.0-beta.2", "0.1.0")));
+
+        Assert.That(AppUpdates.Notice(check), Is.EqualTo("Version 0.1.0 is available"));
+    }
+
     [Test]
     public async Task ADevBuildNeverLooks() =>
-        Assert.That(AppUpdates.Notice(await AppUpdates.CheckAsync()), Is.Null);
+        Assert.That(AppUpdates.Notice(await AppUpdates.CheckAsync(ConfigPath)), Is.Null);
 
     [Test]
     public async Task AFailedDownloadSaysSoAndLeavesTheAppAsItIs()

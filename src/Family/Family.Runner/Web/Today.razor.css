@@ -88,3 +88,28 @@ button {
     border: 1px solid #E4E2DC;
     color: inherit;
 }
+
+summary {
+    padding: 8px 4px;
+    font-size: 14px;
+    line-height: 20px;
+    cursor: pointer;
+}
+
+.done {
+    gap: 0;
+}
+
+.done li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 4px;
+    border-top: 1px solid #E4E2DC;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.at {
+    flex-shrink: 0;
+}

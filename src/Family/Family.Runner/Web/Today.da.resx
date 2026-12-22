@@ -21,4 +21,7 @@
   <data name="Dismiss" xml:space="preserve">
     <value>Skjul</value>
   </data>
+  <data name="Done" xml:space="preserve">
+    <value>{0} udført de seneste {1} dage</value>
+  </data>
 </root>

@@ -41,9 +41,9 @@ public sealed class BlockActionsTests
         {
             Assert.That(Text(first), Does.Contain("Training moved to Thursdays."));
             Assert.That(Code(second), Is.EqualTo("blocks.changed"));
-            Assert.That(open.Select(block => (block.Workflow, block.Key, block.Type, block.Title)), Is.EqualTo(new[]
+            Assert.That(open.Select(block => (block.Workflow, block.Key, block.Type, block.Title, block.At)), Is.EqualTo(new[]
             {
-                (BlockActions.ReceiptsWorkflow, "test:note", BlockType.Receipt, "Remember it: A note to keep"),
+                (BlockActions.ReceiptsWorkflow, "test:note", BlockType.Receipt, "Remember it: A note to keep", proposal.At),
             }));
         });
     }
@@ -86,7 +86,8 @@ public sealed class BlockActionsTests
 
     private Block Propose(BlockAction action)
     {
-        Block proposal = new("test", "note", BlockType.Proposal, BlockState.Open, "A note to keep", "Proposed by a test.", Actions: [action]);
+        Block proposal = new("test", "note", BlockType.Proposal, BlockState.Open, "A note to keep", "Proposed by a test.",
+            new DateTimeOffset(2026, 12, 18, 16, 0, 0, TimeSpan.Zero), [action]);
         _ = Value(BlockStore.Save(DatabasePath, "test", [proposal], TimeProvider.System)); // none closed
         return proposal;
     }
